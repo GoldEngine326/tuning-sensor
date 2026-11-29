@@ -66,6 +66,16 @@ android {
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
     }
+    // Wersja do publikacji na GitHubie. To kopia "debug" (ten sam klucz podpisu, więc
+    // aktualizacja z poprzednich wersji działa bez odinstalowania), ale bez trybu
+    // debugowania. W trybie debugowania Android wyłącza optymalizacje kodu, przez co
+    // interfejs Compose (np. przewijanie listy) wyraźnie się zacina.
+    create("fast") {
+      initWith(getByName("debug"))
+      isDebuggable = false
+      isJniDebuggable = false
+      matchingFallbacks += listOf("debug")
+    }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11

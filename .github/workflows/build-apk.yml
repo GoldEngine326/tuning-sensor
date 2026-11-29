@@ -51,13 +51,13 @@ jobs:
             sed -i -E "s/versionCode = [0-9]+/versionCode = $CODE/g" app/build.gradle.kts
           fi
 
-      - name: Build Debug APK
+      - name: Build APK (bez trybu debugowania, szybsze działanie)
         run: |
-          gradle :app:assembleDebug -x test -x lint --no-configuration-cache
+          gradle :app:assembleFast -x test -x lint --no-configuration-cache
 
       - name: Rename APK Asset
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk TuningSensor-latest.apk
+          cp app/build/outputs/apk/fast/app-fast.apk TuningSensor-latest.apk
 
       - name: Upload APK to GitHub Release
         uses: softprops/action-gh-release@v2
