@@ -29,7 +29,7 @@ jobs:
           gradle-version: '9.3.1'
 
       - name: Kompilacja i testy jednostkowe
-        run: gradle :app:compileDebugKotlin :app:testDebugUnitTest --no-configuration-cache
+        run: gradle :app:compileDebugKotlin :app:compileFastKotlin :app:testDebugUnitTest --no-configuration-cache
 
   firestore-rules:
     name: Testy reguł Firestore

@@ -135,6 +135,19 @@ object ImageUtils {
 
   private val modelCache = java.util.concurrent.ConcurrentHashMap<String, Any>(128)
 
+  /**
+   * Szybka pamięć podręczna: klucz to sam tekst zdjęcia (ten sam obiekt String, który trzyma
+   * lista czujników). Sprawdzenie nie liczy skrótu SHA-256 ani nie dotyka dysku, więc można je
+   * bezpiecznie wywołać na wątku UI podczas przewijania listy.
+   */
+  private val sourceModelCache = java.util.concurrent.ConcurrentHashMap<String, Any>(128)
+
+  /** Zwraca gotowy model zdjęcia, jeśli był już przygotowany wcześniej. Bez obliczeń i bez I/O. */
+  fun peekImageModel(source: String?): Any? {
+    if (source.isNullOrBlank()) return null
+    return sourceModelCache[source]
+  }
+
   fun isLikelyBase64(source: String?): Boolean {
     if (source.isNullOrBlank()) return false
     val s = source.trim()
@@ -208,9 +221,16 @@ object ImageUtils {
     val trimmed = source.trim()
     if (trimmed.isBlank()) return null
 
+    // Szybka ścieżka: to samo zdjęcie było już przygotowane, nie liczymy ponownie SHA-256.
+    val known = sourceModelCache[source]
+    if (known != null && (known !is File || (known.exists() && known.length() > 0))) {
+      return known
+    }
+
     val cacheKey = getFastCacheKey(trimmed)
     val cached = modelCache[cacheKey]
     if (cached is File && cached.exists() && cached.length() > 0) {
+      sourceModelCache[source] = cached
       return cached
     }
 
@@ -248,6 +268,7 @@ object ImageUtils {
 
     if (model != null) {
       modelCache[cacheKey] = model
+      sourceModelCache[source] = model
     }
     return model
   }
@@ -275,11 +296,23 @@ object ImageUtils {
     }
   }
 
+  private val HEX_CHARS = "0123456789abcdef".toCharArray()
+
+  private fun toHex(bytes: ByteArray): String {
+    val out = CharArray(bytes.size * 2)
+    for (i in bytes.indices) {
+      val v = bytes[i].toInt() and 0xFF
+      out[i * 2] = HEX_CHARS[v ushr 4]
+      out[i * 2 + 1] = HEX_CHARS[v and 0x0F]
+    }
+    return String(out)
+  }
+
   private fun sha256Bytes(bytes: ByteArray): String {
     return try {
       val md = MessageDigest.getInstance("SHA-256")
       val digest = md.digest(bytes)
-      digest.joinToString("") { "%02x".format(it) }
+      toHex(digest)
     } catch (_: Exception) {
       bytes.size.toString() + "_" + bytes.hashCode().toString().replace("-", "n")
     }
@@ -289,7 +322,7 @@ object ImageUtils {
     return try {
       val md = MessageDigest.getInstance("SHA-256")
       val digest = md.digest(input.toByteArray(Charsets.ISO_8859_1))
-      digest.joinToString("") { "%02x".format(it) }
+      toHex(digest)
     } catch (_: Exception) {
       input.length.toString() + "_" + input.hashCode().toString().replace("-", "n")
     }

@@ -47,6 +47,11 @@ class TuningRepository(
 
   private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 
+  // Osobny wątek w tle dla nasłuchu Firestore. Domyślnie Firestore wywołuje nasłuch na wątku UI,
+  // a tutaj każda aktualizacja rozbiera wszystkie dokumenty i przygotowuje zdjęcia Base64
+  // (dekodowanie, skróty SHA-256, zapis plików), co zamrażało przewijanie listy.
+  private val listenerExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+
   private val _components = MutableStateFlow<List<TuningComponent>>(emptyList())
   val components: StateFlow<List<TuningComponent>> = _components.asStateFlow()
 
@@ -90,7 +95,7 @@ class TuningRepository(
 
     val sensorsPath = "sensors"
     snapshotListener = db.collection(sensorsPath)
-      .addSnapshotListener { snapshot, error ->
+      .addSnapshotListener(listenerExecutor) { snapshot, error ->
         if (error != null) {
           handleFirestoreError(error, OperationType.LIST, sensorsPath)
           return@addSnapshotListener
@@ -740,7 +745,7 @@ class TuningRepository(
       db.collection("moderation_requests").whereEqualTo("requesterId", uid)
     }
 
-    moderationListener = query.addSnapshotListener { snapshot, error ->
+    moderationListener = query.addSnapshotListener(listenerExecutor) { snapshot, error ->
       if (error != null) {
         Log.w("TuningRepository", "Błąd pobierania wniosków moderacji: ${error.message}")
         return@addSnapshotListener

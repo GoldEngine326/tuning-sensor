@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,8 @@ import com.example.ui.theme.TunerCyan
 import com.example.ui.theme.TuningRed
 
 import com.example.util.ImageUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ComponentHeroImage(
@@ -59,9 +62,7 @@ fun ComponentHeroImage(
     contentAlignment = Alignment.Center
   ) {
     val context = LocalContext.current
-    val imageModel = remember(imageUrl) {
-      ImageUtils.getImageModel(context, imageUrl)
-    }
+    val imageModel = rememberImageModel(imageUrl)
     if (imageModel != null) {
       SubcomposeAsyncImage(
         model = remember(imageModel, context) {
@@ -96,9 +97,9 @@ fun ComponentThumbnail(
   modifier: Modifier = Modifier
 ) {
   val context = LocalContext.current
-  val imageModel = remember(imageUrl) {
-    ImageUtils.getImageModel(context, imageUrl)
-  }
+  val imageModel = rememberImageModel(imageUrl)
+  // Po błędzie wczytania pokazujemy grafikę wektorową zamiast zdjęcia.
+  var loadFailed by remember(imageModel) { mutableStateOf(false) }
 
   Box(
     modifier = modifier
@@ -106,8 +107,10 @@ fun ComponentThumbnail(
       .background(DarkSurfaceVariant),
     contentAlignment = Alignment.Center
   ) {
-    if (imageModel != null) {
-      SubcomposeAsyncImage(
+    if (imageModel != null && !loadFailed) {
+      // Zwykły AsyncImage zamiast SubcomposeAsyncImage: bez dodatkowej podkompozycji
+      // i bez kręcącego się wskaźnika w każdej karcie, co mocno odciąża przewijanie listy.
+      AsyncImage(
         model = remember(imageModel, context) {
           ImageRequest.Builder(context)
             .data(imageModel)
@@ -117,23 +120,33 @@ fun ComponentThumbnail(
         contentDescription = "Zdjęcie podzespołu",
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),
-        loading = {
-          Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-              color = TuningRed,
-              strokeWidth = 1.5.dp,
-              modifier = Modifier.size(16.dp)
-            )
-          }
-        },
-        error = {
-          VectorIllustration(vectorKey = vectorKey)
-        }
+        onError = { loadFailed = true }
       )
     } else {
       VectorIllustration(vectorKey = vectorKey)
     }
   }
+}
+
+/**
+ * Przygotowuje model zdjęcia dla Coila poza wątkiem UI.
+ * Jeśli zdjęcie było już przygotowane, zwraca je od razu (bez migania przy przewijaniu).
+ * W przeciwnym razie dekodowanie Base64 i zapis do pliku odbywa się w tle.
+ */
+@Composable
+fun rememberImageModel(imageUrl: String?): Any? {
+  val context = LocalContext.current
+  val appContext = context.applicationContext
+  // Klucz imageUrl: przy ponownym użyciu karty w liście stan zaczyna się od nowa.
+  val state = remember(imageUrl) { mutableStateOf(ImageUtils.peekImageModel(imageUrl)) }
+  LaunchedEffect(imageUrl) {
+    if (state.value == null && !imageUrl.isNullOrBlank()) {
+      state.value = withContext(Dispatchers.IO) {
+        ImageUtils.getImageModel(appContext, imageUrl)
+      }
+    }
+  }
+  return state.value
 }
 
 private val VectorBackgroundBrush = Brush.verticalGradient(
