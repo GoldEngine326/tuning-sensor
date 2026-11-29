@@ -294,9 +294,38 @@ class TuningViewModelFactory(private val repository: TuningRepository) :
 
 class MainActivity : ComponentActivity() {
 
+  /**
+   * Prosi system o najwyższe dostępne odświeżanie ekranu (np. 90/120 Hz) przy tej samej
+   * rozdzielczości. Część telefonów domyślnie ogranicza aplikacje do 60 Hz, przez co szybkie
+   * przewijanie wygląda na "mało klatek".
+   */
+  private fun requestHighestRefreshRate() {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return
+    try {
+      @Suppress("DEPRECATION")
+      val display = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        this.display
+      } else {
+        windowManager.defaultDisplay
+      } ?: return
+      val current = display.mode
+      val best = display.supportedModes
+        .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+        .maxByOrNull { it.refreshRate } ?: return
+      if (best.refreshRate > current.refreshRate + 0.5f || window.attributes.preferredDisplayModeId != best.modeId) {
+        val params = window.attributes
+        params.preferredDisplayModeId = best.modeId
+        window.attributes = params
+      }
+    } catch (e: Exception) {
+      android.util.Log.w("MainActivity", "Nie udało się ustawić odświeżania: ${e.message}")
+    }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    requestHighestRefreshRate()
 
     // Gwarancja inicjalizacji FirebaseApp dla aplikacji
     try {
