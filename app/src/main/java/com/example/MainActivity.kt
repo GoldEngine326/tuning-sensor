@@ -193,6 +193,12 @@ class TuningViewModel(private val repository: TuningRepository) : ViewModel() {
   val pendingRequestsCount = repository.pendingRequestsCount
 
   fun isAdmin(): Boolean = repository.isAdmin()
+
+  fun countMissingVerifiedComponents(): Int = repository.countMissingVerifiedComponents()
+
+  fun importVerifiedComponents(onComplete: (added: Int, skipped: Int, error: String?) -> Unit) {
+    repository.importVerifiedComponents(onComplete)
+  }
   val currentUserEmail: String? get() = repository.currentUserEmail
 
   fun submitAddProposal(
@@ -433,6 +439,8 @@ fun TuningAppContent(
 
   var currentScreen by remember { mutableStateOf<AppScreen>(AppScreen.Home) }
   var showNickDialog by remember { mutableStateOf(false) }
+  var showVerifiedImportDialog by remember { mutableStateOf(false) }
+  var isImportingVerified by remember { mutableStateOf(false) }
 
   val activity = context as? Activity
   val openModerationFromIntent = remember {
@@ -485,6 +493,7 @@ fun TuningAppContent(
         onOpenModeration = { currentScreen = AppScreen.Moderation },
         onOpenMySubmissions = { showMySubmissionsDialog = true },
         onOpenCrCalculator = { currentScreen = AppScreen.CrCalculator },
+        onOpenVerifiedImport = { showVerifiedImportDialog = true },
         modifier = Modifier.fillMaxSize()
       )
     }
@@ -746,6 +755,49 @@ fun TuningAppContent(
         currentScreen = AppScreen.Home
       }
     }
+  }
+
+  // Import paczki sprawdzonych części (tylko Administrator)
+  if (showVerifiedImportDialog && isAdmin) {
+    val missingCount = remember(components) { viewModel.countMissingVerifiedComponents() }
+    androidx.compose.material3.AlertDialog(
+      onDismissRequest = { if (!isImportingVerified) showVerifiedImportDialog = false },
+      title = { androidx.compose.material3.Text("Import sprawdzonych części") },
+      text = {
+        androidx.compose.material3.Text(
+          if (missingCount > 0) {
+            "Do bazy zostanie dodanych $missingCount nowych części pod Twoim nickiem @$userNick. " +
+              "Części, które już są w bazie, zostaną pominięte. Źródło danych każdej części jest w polu „Ważne uwagi”."
+          } else {
+            "Wszystkie części z paczki są już w bazie. Nie ma nic do dodania."
+          }
+        )
+      },
+      confirmButton = {
+        androidx.compose.material3.TextButton(
+          enabled = missingCount > 0 && !isImportingVerified,
+          onClick = {
+            isImportingVerified = true
+            viewModel.importVerifiedComponents { added, skipped, error ->
+              isImportingVerified = false
+              showVerifiedImportDialog = false
+              val msg = if (error != null) {
+                "Import nieudany: $error"
+              } else {
+                "Dodano $added części" + if (skipped > 0) " (pominięto $skipped, już były w bazie)" else ""
+              }
+              android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
+            }
+          }
+        ) { androidx.compose.material3.Text(if (isImportingVerified) "Importuję..." else "Importuj") }
+      },
+      dismissButton = {
+        androidx.compose.material3.TextButton(
+          enabled = !isImportingVerified,
+          onClick = { showVerifiedImportDialog = false }
+        ) { androidx.compose.material3.Text("Anuluj") }
+      }
+    )
   }
 
   // Global Dialogs

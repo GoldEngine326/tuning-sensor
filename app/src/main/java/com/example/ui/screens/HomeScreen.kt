@@ -112,6 +112,7 @@ fun HomeScreen(
   onOpenModeration: () -> Unit = {},
   onOpenMySubmissions: () -> Unit = {},
   onOpenCrCalculator: () -> Unit = {},
+  onOpenVerifiedImport: () -> Unit = {},
   modifier: Modifier = Modifier
 ) {
   var searchQuery by remember { mutableStateOf("") }
@@ -148,6 +149,10 @@ fun HomeScreen(
         onOpenCrCalculator = {
           drawerScope.launch { drawerState.close() }
           onOpenCrCalculator()
+        },
+        onOpenVerifiedImport = {
+          drawerScope.launch { drawerState.close() }
+          onOpenVerifiedImport()
         }
       )
     }
@@ -688,7 +693,8 @@ private fun AppDrawerContent(
   userNick: String,
   isAdmin: Boolean,
   onOpenNickDialog: () -> Unit,
-  onOpenCrCalculator: () -> Unit
+  onOpenCrCalculator: () -> Unit,
+  onOpenVerifiedImport: () -> Unit = {}
 ) {
   val itemColors = NavigationDrawerItemDefaults.colors(
     unselectedContainerColor = Color.Transparent,
@@ -740,6 +746,27 @@ private fun AppDrawerContent(
         .padding(horizontal = 12.dp)
         .testTag("drawer_cr_calculator")
     )
+
+    if (isAdmin) {
+      Text(
+        text = "ADMINISTRATOR",
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = TunerAmber,
+        letterSpacing = 0.5.sp,
+        modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 6.dp)
+      )
+      NavigationDrawerItem(
+        label = { Text("Importuj sprawdzone części") },
+        icon = { Icon(Icons.Default.CloudDone, contentDescription = null) },
+        selected = false,
+        onClick = onOpenVerifiedImport,
+        colors = itemColors,
+        modifier = Modifier
+          .padding(horizontal = 12.dp)
+          .testTag("drawer_verified_import")
+      )
+    }
 
     Text(
       text = "USTAWIENIA",
