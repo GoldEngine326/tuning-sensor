@@ -85,6 +85,18 @@ import com.example.ui.theme.TunerAmber
 import com.example.ui.theme.TunerCyan
 import com.example.ui.theme.TuningRed
 import java.util.Locale
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,6 +111,7 @@ fun HomeScreen(
   pendingRequestsCount: Int = 0,
   onOpenModeration: () -> Unit = {},
   onOpenMySubmissions: () -> Unit = {},
+  onOpenCrCalculator: () -> Unit = {},
   modifier: Modifier = Modifier
 ) {
   var searchQuery by remember { mutableStateOf("") }
@@ -118,6 +131,27 @@ fun HomeScreen(
     }
   }
 
+  val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+  val drawerScope = rememberCoroutineScope()
+
+  ModalNavigationDrawer(
+    drawerState = drawerState,
+    gesturesEnabled = drawerState.isOpen,
+    drawerContent = {
+      AppDrawerContent(
+        userNick = userNick,
+        isAdmin = isAdmin,
+        onOpenNickDialog = {
+          drawerScope.launch { drawerState.close() }
+          onOpenNickDialog()
+        },
+        onOpenCrCalculator = {
+          drawerScope.launch { drawerState.close() }
+          onOpenCrCalculator()
+        }
+      )
+    }
+  ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
     containerColor = CarbonBlack,
@@ -127,6 +161,18 @@ fun HomeScreen(
           containerColor = DarkSurface,
           titleContentColor = TextPrimary
         ),
+        navigationIcon = {
+          IconButton(
+            onClick = { drawerScope.launch { drawerState.open() } },
+            modifier = Modifier.testTag("menu_button")
+          ) {
+            Icon(
+              imageVector = Icons.Default.Menu,
+              contentDescription = "Menu",
+              tint = TextPrimary
+            )
+          }
+        },
         title = {
           Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -202,35 +248,6 @@ fun HomeScreen(
                 modifier = Modifier.size(20.dp)
               )
             }
-          }
-
-          Spacer(Modifier.width(4.dp))
-
-          // Nickname indicator button
-          Row(
-            modifier = Modifier
-              .clip(RoundedCornerShape(20.dp))
-              .background(DarkSurfaceVariant)
-              .clickable { onOpenNickDialog() }
-              .padding(horizontal = 10.dp, vertical = 6.dp)
-              .testTag("nick_button"),
-            verticalAlignment = Alignment.CenterVertically
-          ) {
-            Icon(
-              imageVector = Icons.Default.Person,
-              contentDescription = "Zmień nick",
-              tint = if (isAdmin) TunerAmber else TunerCyan,
-              modifier = Modifier.size(16.dp)
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(
-              text = userNick,
-              fontSize = 12.sp,
-              fontWeight = FontWeight.Bold,
-              color = TextPrimary,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis
-            )
           }
 
           Spacer(Modifier.width(4.dp))
@@ -475,6 +492,7 @@ fun HomeScreen(
       }
     }
   }
+  }
 }
 
 private val ComponentCardBorder = androidx.compose.foundation.BorderStroke(1.dp, BorderStroke)
@@ -661,5 +679,98 @@ fun ComponentListCard(
         }
       }
     }
+  }
+}
+
+/** Zawartość bocznego menu (trzy paski przy logo). */
+@Composable
+private fun AppDrawerContent(
+  userNick: String,
+  isAdmin: Boolean,
+  onOpenNickDialog: () -> Unit,
+  onOpenCrCalculator: () -> Unit
+) {
+  val itemColors = NavigationDrawerItemDefaults.colors(
+    unselectedContainerColor = Color.Transparent,
+    unselectedTextColor = TextPrimary,
+    unselectedIconColor = TunerCyan
+  )
+  ModalDrawerSheet(
+    drawerContainerColor = DarkSurface,
+    drawerContentColor = TextPrimary
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Box(
+        modifier = Modifier
+          .size(34.dp)
+          .background(TuningRed, RoundedCornerShape(8.dp)),
+        contentAlignment = Alignment.Center
+      ) {
+        Icon(Icons.Default.Speed, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+      }
+      Spacer(Modifier.width(10.dp))
+      Text(
+        text = "TUNING SENSOR",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Black,
+        letterSpacing = 1.sp,
+        color = TextPrimary
+      )
+    }
+    HorizontalDivider(color = BorderStroke)
+
+    Text(
+      text = "NARZĘDZIA",
+      fontSize = 11.sp,
+      fontWeight = FontWeight.Bold,
+      color = TunerAmber,
+      letterSpacing = 0.5.sp,
+      modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 6.dp)
+    )
+    NavigationDrawerItem(
+      label = { Text("Kalkulator stopnia sprężania (CR)") },
+      icon = { Icon(Icons.Default.Calculate, contentDescription = null) },
+      selected = false,
+      onClick = onOpenCrCalculator,
+      colors = itemColors,
+      modifier = Modifier
+        .padding(horizontal = 12.dp)
+        .testTag("drawer_cr_calculator")
+    )
+
+    Text(
+      text = "USTAWIENIA",
+      fontSize = 11.sp,
+      fontWeight = FontWeight.Bold,
+      color = TunerAmber,
+      letterSpacing = 0.5.sp,
+      modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 6.dp)
+    )
+    NavigationDrawerItem(
+      label = {
+        Column {
+          Text("Twój nick")
+          Text(
+            text = userNick,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (isAdmin) TunerAmber else TunerCyan,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+          )
+        }
+      },
+      icon = { Icon(Icons.Default.Person, contentDescription = null) },
+      badge = { Icon(Icons.Default.Edit, contentDescription = "Zmień nick", tint = TextMuted, modifier = Modifier.size(18.dp)) },
+      selected = false,
+      onClick = onOpenNickDialog,
+      colors = itemColors,
+      modifier = Modifier
+        .padding(horizontal = 12.dp)
+        .testTag("nick_button")
+    )
   }
 }
