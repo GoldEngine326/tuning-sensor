@@ -1,0 +1,53 @@
+name: Sprawdzenie budowania
+
+# Buduje kod i uruchamia testy przy każdej zmianie poza gałęzią main
+# oraz przy pull requestach. Niczego nie publikuje.
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Kompilacja i testy aplikacji
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Kompilacja i testy jednostkowe
+        run: gradle :app:compileDebugKotlin :app:testDebugUnitTest --no-configuration-cache
+
+  firestore-rules:
+    name: Testy reguł Firestore
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalacja narzędzi
+        run: npm install
+
+      - name: Testy reguł na emulatorze
+        run: npm run test:rules
