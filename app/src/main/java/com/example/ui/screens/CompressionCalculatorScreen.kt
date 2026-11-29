@@ -65,6 +65,7 @@ import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.TunerAmber
 import com.example.ui.theme.TunerCyan
 import com.example.ui.theme.TuningRed
+import com.example.ui.components.CrSketch
 import com.example.util.CompressionCalculator
 import java.util.Locale
 import kotlin.math.abs
@@ -213,38 +214,61 @@ fun CompressionCalculatorScreen(
                 } else {
                   val add = dv > 0
                   ResultRow(
-                    if (add) "Trzeba DODAĆ objętość" else "Trzeba ZABRAĆ objętość",
+                    if (add) "Komorę trzeba powiększyć o" else "Komorę trzeba zmniejszyć o",
                     "${f2(abs(dv))} cm³",
                     highlight = true
                   )
-                  Spacer(Modifier.height(4.dp))
-                  Text("Każdy z poniższych sposobów osobno daje docelowy CR:", fontSize = 12.sp, color = TextSecondary)
-
-                  val gDelta = change.gasketDeltaMm
-                  OptionCard(
-                    title = "Uszczelka pod głowicę",
-                    value = "${if (add) "grubsza" else "cieńsza"} o ${f2(abs(gDelta))} mm"
-                  ) {
-                    val curGasket = currentGasketIn.num()?.takeIf { it > 0 }
-                    if (curGasket != null) {
-                      val newG = curGasket + gDelta
-                      if (newG < MIN_GASKET_MM) {
-                        Warn("Nowa uszczelka miałaby ${f2(newG)} mm. To za mało, wybierz inny sposób albo połącz kilka.")
-                      } else {
-                        Text("Nowa grubość: ${f2(newG)} mm (po ściśnięciu)", fontSize = 12.sp, color = TextPrimary)
+                  val curGasket = currentGasketIn.num()?.takeIf { it > 0 }
+                  val stackMm = abs(change.gasketDeltaMm)
+                  val millMm = abs(change.deckDeltaMm)
+                  if (add) {
+                    // Obniżenie CR: dodatkowa uszczelka + płyta dekompresyjna
+                    OptionCard(
+                      title = "Dodatkowa uszczelka z płytą dekompresyjną",
+                      value = "Wysokość zestawu do dodania: ${f2(stackMm)} mm"
+                    ) {
+                      Text(
+                        "To łączna grubość płyty i dodatkowej uszczelki (po ściśnięciu), którą wkładasz oprócz obecnej uszczelki. Komora sprężania rośnie i CR spada do docelowego.",
+                        fontSize = 12.sp,
+                        color = TextSecondary
+                      )
+                      if (curGasket != null) {
+                        Text(
+                          "Razem między blokiem a głowicą: ${f2(curGasket)} + ${f2(stackMm)} = ${f2(curGasket + stackMm)} mm",
+                          fontSize = 12.sp,
+                          color = TextPrimary
+                        )
                       }
+                      Spacer(Modifier.height(4.dp))
+                      CrSketch(addPlate = true, dimensionLabel = "+${f2(stackMm)} mm")
                     }
+                    OptionCard(
+                      title = "Albo: tłok z większym wgłębieniem",
+                      value = "o ${f2(abs(dv))} cm³"
+                    ) {}
+                  } else {
+                    // Podniesienie CR: cieńsza uszczelka albo planowanie
+                    OptionCard(
+                      title = "Cieńsza uszczelka lub planowanie",
+                      value = "Cieńsza uszczelka o ${f2(stackMm)} mm\nlub planowanie bloku o ${f2(millMm)} mm"
+                    ) {
+                      if (curGasket != null) {
+                        val newG = curGasket - stackMm
+                        if (newG < MIN_GASKET_MM) {
+                          Warn("Sama cieńsza uszczelka nie wystarczy: wyszłoby ${f2(newG)} mm. Zostaw obecną uszczelkę i zaplanuj blok albo połącz oba sposoby.")
+                        } else {
+                          Text("Nowa uszczelka: ${f2(newG)} mm zamiast ${f2(curGasket)} mm (po ściśnięciu)", fontSize = 12.sp, color = TextPrimary)
+                        }
+                      }
+                      Spacer(Modifier.height(4.dp))
+                      CrSketch(addPlate = false, dimensionLabel = "−${f2(millMm)} mm")
+                      Hint("Planowanie głowicy zbiera mniej objętości na każdy milimetr niż planowanie bloku, bo komora jest mniejsza od cylindra. Dla głowicy wymiar będzie większy, traktuj go orientacyjnie.")
+                    }
+                    OptionCard(
+                      title = "Albo: tłok z mniejszym wgłębieniem lub kopułą",
+                      value = "o ${f2(abs(dv))} cm³"
+                    ) {}
                   }
-                  OptionCard(
-                    title = if (add) "Tłok niżej w bloku (deck)" else "Planowanie bloku / tłok wyżej (deck)",
-                    value = "${f2(abs(change.deckDeltaMm))} mm"
-                  ) {
-                    if (!add) Hint("Przy planowaniu głowicy zbiera się mniej objętości niż przy bloku, bo komora jest mniejsza od cylindra. Traktuj jako orientacyjne.")
-                  }
-                  OptionCard(
-                    title = "Tłok",
-                    value = if (add) "wgłębienie większe o ${f2(abs(dv))} cm³" else "wgłębienie mniejsze lub kopuła o ${f2(abs(dv))} cm³"
-                  ) {}
                 }
               } else {
                 Hint("Wpisz docelowy CR, żeby zobaczyć, co trzeba zmienić.")
