@@ -2,7 +2,8 @@ name: Build and Release APK
 
 on:
   release:
-    types: [published, created]
+    # Tylko „published”: „created” uruchamiało budowanie drugi raz
+    types: [published]
   push:
     tags:
       - 'v*'
@@ -65,4 +66,6 @@ jobs:
           files: TuningSensor-latest.apk
           draft: false
           prerelease: false
-          generate_release_notes: true
+          # Opis wydania zostaje taki, jak go wpisano na GitHubie.
+          # Wcześniej akcja doklejała drugi raz automatyczne notatki.
+          generate_release_notes: false
