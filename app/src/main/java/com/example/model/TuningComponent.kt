@@ -110,9 +110,6 @@ data class TuningComponent(
   val createdAtMillis: Long = System.currentTimeMillis(),
   val lastEditedByNick: String? = null,
   val lastEditedAtMillis: Long? = null,
-  val rating: Float = 5.0f,
-  val ratingVotesCount: Int = 1,
-  val userVote: Int? = null, // 1 to 5 if current user voted
   val isUserAdded: Boolean = false,
   val connectorImageUrl: String = "",
   val deadTimeTables: List<DeadTimeTable> = emptyList(),

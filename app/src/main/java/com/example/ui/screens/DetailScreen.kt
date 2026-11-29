@@ -72,7 +72,6 @@ import com.example.ui.components.ThrottleDimensionsCard
 import com.example.ui.components.ComponentHeroImage
 import com.example.ui.components.PinoutView
 import com.example.ui.components.PullupWarningCard
-import com.example.ui.components.RatingBarView
 import com.example.ui.theme.BorderStroke
 import com.example.ui.theme.CarbonBlack
 import com.example.ui.theme.DarkSurface
@@ -91,7 +90,6 @@ fun DetailScreen(
   component: TuningComponent,
   onBack: () -> Unit,
   onEditClick: (TuningComponent) -> Unit,
-  onVote: (Int) -> Unit,
   onDelete: ((TuningComponent) -> Unit)? = null,
   isAdmin: Boolean = false,
   onRequestDelete: ((TuningComponent, String) -> Unit)? = null,
@@ -550,17 +548,6 @@ fun DetailScreen(
 
         Spacer(Modifier.height(14.dp))
       }
-
-      // Community Rating and Voting Box
-      RatingBarView(
-        rating = component.rating,
-        votesCount = component.ratingVotesCount,
-        userVote = component.userVote,
-        onVote = onVote,
-        modifier = Modifier.testTag("detail_rating_bar")
-      )
-
-      Spacer(Modifier.height(16.dp))
 
       // Pull-up Warning for Temperature Sensors (IAT / CLT) and combo sensors
       val canHavePullup = component.category == ComponentCategory.TEMP_SENSOR ||

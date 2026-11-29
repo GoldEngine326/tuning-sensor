@@ -65,10 +65,6 @@ class TuningViewModel(private val repository: TuningRepository) : ViewModel() {
     repository.setUserNick(newNick)
   }
 
-  fun vote(componentId: String, score: Int) {
-    repository.voteComponent(componentId, score)
-  }
-
   fun addComponent(
     name: String,
     partNumber: String,
@@ -515,14 +511,6 @@ fun TuningAppContent(
               android.widget.Toast.LENGTH_LONG
             ).show()
             currentScreen = AppScreen.Home
-          },
-          onVote = { score ->
-            viewModel.vote(component.id, score)
-            android.widget.Toast.makeText(
-              context,
-              "Ocena zapisana w chmurze!",
-              android.widget.Toast.LENGTH_SHORT
-            ).show()
           },
           modifier = Modifier.fillMaxSize()
         )

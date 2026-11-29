@@ -101,14 +101,10 @@ class TuningRepository(
             // First time seeding default tuning components
             seedInitialComponentsIfEmpty()
           } else {
-            val votesJson = prefs.getString("user_votes_json", "{}") ?: "{}"
-            val votesObj = try { JSONObject(votesJson) } catch (_: Exception) { JSONObject() }
-
             val list = snapshot.documents.mapNotNull { doc ->
               try {
                 val data = doc.data ?: return@mapNotNull null
-                val userVote = if (votesObj.has(doc.id)) votesObj.getInt(doc.id) else null
-                parseComponentFromFirestore(doc.id, data, userVote)
+                parseComponentFromFirestore(doc.id, data)
               } catch (e: Exception) {
                 Log.e("TuningRepository", "Error parsing sensor ${doc.id}", e)
                 null
@@ -272,9 +268,6 @@ class TuningRepository(
       authorNick = author,
       authorId = uid,
       createdAtMillis = System.currentTimeMillis(),
-      rating = 5.0f,
-      ratingVotesCount = 1,
-      userVote = 5,
       isUserAdded = true,
       deadTimeTables = deadTimeTables,
       flowRateCc = flowRateCc,
@@ -299,7 +292,6 @@ class TuningRepository(
       }
 
     _components.value = listOf(newComp) + _components.value.filter { it.id != newId }
-    recordVote(newId, 5)
     return newComp
   }
 
@@ -394,8 +386,6 @@ class TuningRepository(
       "lastEditedByNick" to editorNick,
       "lastEditedAt" to FieldValue.serverTimestamp(),
       "updatedAt" to FieldValue.serverTimestamp(),
-      "rating" to updatedComp.rating.toDouble(),
-      "ratingVotesCount" to updatedComp.ratingVotesCount,
       "isUserAdded" to updatedComp.isUserAdded
     )
 
@@ -460,41 +450,6 @@ class TuningRepository(
     return true
   }
 
-  fun voteComponent(componentId: String, score: Int) {
-    requireUserId()
-    val safeScore = score.coerceIn(1, 5)
-    val comp = _components.value.find { it.id == componentId } ?: return
-
-    val previousVote = comp.userVote
-    val newVoteCount = if (previousVote == null) comp.ratingVotesCount + 1 else comp.ratingVotesCount
-    val totalScore = if (previousVote == null) {
-      (comp.rating * comp.ratingVotesCount) + safeScore
-    } else {
-      (comp.rating * comp.ratingVotesCount) - previousVote + safeScore
-    }
-    val newAvg = (totalScore / newVoteCount).coerceIn(1.0f, 5.0f)
-
-    recordVote(componentId, safeScore)
-
-    val path = "sensors/$componentId"
-    db.collection("sensors").document(componentId).update(
-      mapOf(
-        "rating" to newAvg.toDouble(),
-        "ratingVotesCount" to newVoteCount,
-        "updatedAt" to FieldValue.serverTimestamp()
-      )
-    ).addOnFailureListener { exception ->
-      handleFirestoreError(exception, OperationType.UPDATE, path)
-    }
-  }
-
-  private fun recordVote(componentId: String, score: Int) {
-    val votesJson = prefs.getString("user_votes_json", "{}") ?: "{}"
-    val votesObj = try { JSONObject(votesJson) } catch (_: Exception) { JSONObject() }
-    votesObj.put(componentId, score)
-    prefs.edit().putString("user_votes_json", votesObj.toString()).apply()
-  }
-
   private fun createFirestorePayload(
     component: TuningComponent,
     authorId: String,
@@ -521,8 +476,6 @@ class TuningRepository(
       "vectorIllustrationKey" to component.vectorIllustrationKey,
       "authorNick" to component.authorNick,
       "authorId" to authorId,
-      "rating" to component.rating.toDouble(),
-      "ratingVotesCount" to component.ratingVotesCount,
       "pullupRequired" to component.pullupRequired,
       "pullupRecommendedValue" to component.pullupRecommendedValue,
       "pullupNote" to component.pullupNote,
@@ -633,8 +586,7 @@ class TuningRepository(
   @Suppress("UNCHECKED_CAST")
   private fun parseComponentFromFirestore(
     docId: String,
-    data: Map<String, Any>,
-    userVote: Int?
+    data: Map<String, Any>
   ): TuningComponent {
     val pinsRaw = data["pins"] as? List<Map<String, Any>> ?: emptyList()
     val pins = pinsRaw.map { pMap ->
@@ -707,9 +659,6 @@ class TuningRepository(
       createdAtMillis = createdAtTimestamp?.toDate()?.time ?: System.currentTimeMillis(),
       lastEditedByNick = data["lastEditedByNick"] as? String,
       lastEditedAtMillis = lastEditedAtTimestamp?.toDate()?.time,
-      rating = (data["rating"] as? Number)?.toFloat() ?: 5.0f,
-      ratingVotesCount = (data["ratingVotesCount"] as? Number)?.toInt() ?: 1,
-      userVote = userVote,
       isUserAdded = data["isUserAdded"] as? Boolean ?: false,
       deadTimeTables = parseDeadTimeTables(data["deadTimeTables"]),
       flowRateCc = (data["flowRateCc"] as? Number)?.toDouble(),
@@ -901,9 +850,6 @@ class TuningRepository(
       authorNick = author,
       authorId = uid,
       createdAtMillis = System.currentTimeMillis(),
-      rating = 5.0f,
-      ratingVotesCount = 1,
-      userVote = 5,
       isUserAdded = true,
       deadTimeTables = deadTimeTables,
       flowRateCc = flowRateCc,
@@ -1003,9 +949,6 @@ class TuningRepository(
       authorNick = original?.authorNick ?: author,
       authorId = original?.authorId ?: uid,
       createdAtMillis = original?.createdAtMillis ?: System.currentTimeMillis(),
-      rating = original?.rating ?: 5.0f,
-      ratingVotesCount = original?.ratingVotesCount ?: 1,
-      userVote = original?.userVote,
       isUserAdded = original?.isUserAdded ?: true,
       deadTimeTables = deadTimeTables,
       flowRateCc = flowRateCc,

@@ -491,9 +491,6 @@ fun ComponentListCard(
   onComponentClick: (TuningComponent) -> Unit
 ) {
   val totalImages = component.totalImagesCount
-  val ratingText = remember(component.rating) {
-    String.format(Locale.US, "%.1f", component.rating)
-  }
   val pinCount = component.pinout.size
   val pinText = remember(pinCount) {
     "$pinCount pin${if (pinCount == 1) "" else if (pinCount in 2..4) "y" else "ów"}"
@@ -558,18 +555,6 @@ fun ComponentListCard(
               color = TuningRed,
               fontWeight = FontWeight.Bold,
               fontSize = 10.sp
-            )
-          }
-
-          // Rating badge
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Star, contentDescription = null, tint = TunerAmber, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(2.dp))
-            Text(
-              text = ratingText,
-              fontWeight = FontWeight.Bold,
-              fontSize = 12.sp,
-              color = TextPrimary
             )
           }
         }

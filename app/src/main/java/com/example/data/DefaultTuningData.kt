@@ -70,9 +70,7 @@ object DefaultTuningData {
         ),
         pullupRequired = false,
         importantNotes = "• Wtyczka: 1J0 973 724 (4-pin VAG).\n• Jest to cewka aktywna (ze zintegrowanym modułem zapłonowym), więc wymaga wyjścia logicznego 5V z ECU, a NIE wyjścia masowego dla cewek pasywnych!\n• W przypadku montażu w 1.8T wymagane są adaptery montażowe do pokrywy zaworów.",
-        authorNick = "TunerPRO_PL",
-        rating = 4.95f,
-        ratingVotesCount = 42
+        authorNick = "TunerPRO_PL"
       ),
 
       // 2. Mapsensor 3 bar stosowany w grupie VW (z charakterystyką napięciową MAP ORAZ opornościową IAT!)
@@ -154,9 +152,7 @@ object DefaultTuningData {
         pullupRecommendedValue = "2.49 kΩ (do +5V VREF)",
         pullupNote = "⚠️ Pin 2 (Temperatura IAT) to pasywny termistor NTC. Wymaga podciągnięcia rezystorem Pull-Up 2.49 kΩ (lub 2.7 kΩ) do szyny +5V VREF w sterowniku ECU, jeśli wejście analogowe nie posiada wbudowanego sprzętowego pull-upa!",
         importantNotes = "• Wtyczka: 1J0 973 704 (4-pin w jednym rzędzie, ząbek prowadzący).\n• Średnica króćca montażowego: 12 mm lub 18 mm (w zależności od obudowy, popularny adapter spawany w rurę IC).\n• Należy stosować o-ring odporny na olej i temperaturę dolotu.",
-        authorNick = "VAG_Tuning_Lab",
-        rating = 4.90f,
-        ratingVotesCount = 38
+        authorNick = "VAG_Tuning_Lab"
       ),
 
       // 3. Pinout sterownika UAEFI Standalone ECU
@@ -213,9 +209,7 @@ object DefaultTuningData {
         pullupRecommendedValue = "Wbudowany 2.49 kΩ na płycie",
         pullupNote = "Informacja dla użytkownika: Płyta sterownika UAEFI posiada już zintegrowane precyzyjne rezystory pull-up 2.49kΩ 1% dla wejść czujników temperatury IAT i CLT.",
         importantNotes = "• Zawsze rozdzielaj masę zasilania (Power GND) od masy czujników (Sensor GND).\n• Przewody czujników wału korbowego (Crank) i wałka (Cam) muszą biec w dedykowanym ekranie podłączonym do Sensor GND tylko z jednej strony (przy sterowniku)!\n• Przed pierwszym rozruchem sprawdź poprawność mapy dwell i kolejności zapłonu (1-3-4-2 w 4-cyl).",
-        authorNick = "ECU_Engineer_PL",
-        rating = 4.98f,
-        ratingVotesCount = 56
+        authorNick = "ECU_Engineer_PL"
       ),
 
       // 4. Czujnik temperatury dolotu IAT Bosch NTC M12 (z pełną charakterystyką opornościową NTC!)
@@ -256,9 +250,7 @@ object DefaultTuningData {
         pullupRecommendedValue = "2.49 kΩ (1% precyzyjny do +5V VREF)",
         pullupNote = "⚠️ KONIECZNE ZASTOSOWANIE REZYSTORA PULL-UP:\nCzujnik temperatury NTC jest elementem pasywnym zmiennooporowym. Wejście analogowe mikrokontrolera mierzy wyłącznie napięcie (0-5V). Aby zmierzyć opór, konieczny jest dzielnik napięcia z rezystorem pull-up (najczęściej 2.49 kΩ lub 2.7 kΩ) podłączonym pomiędzy linię sygnałową a zasilanie +5V VREF.\n(Jeśli Twój sterownik np. EMU Black lub uaefi ma wbudowany pullup na wejściu IAT, dodatkowy rezystor nie jest potrzebny).",
         importantNotes = "• Gwint montażowy: M12 x 1.5.\n• Wtyczka: Bosch EV1 / Junior Power Timer (JPT) 2-pin.\n• Moment dokręcania: max 15 Nm w aluminiowym króćcu dolotu.",
-        authorNick = "Bartek_Motorsport",
-        rating = 4.92f,
-        ratingVotesCount = 29
+        authorNick = "Bartek_Motorsport"
       ),
 
       // 5. Czujnik temperatury cieczy chłodzącej Bosch CLT (NTC)
@@ -299,9 +291,7 @@ object DefaultTuningData {
         pullupRecommendedValue = "2.49 kΩ (do +5V VREF)",
         pullupNote = "⚠️ Wymaga rezystora pull-up 2.49 kΩ do szyny 5V w ECU, o ile sterownik nie ma sprzętowego pullupa na wejściu CLT.",
         importantNotes = "• Gwint montażowy: M12 x 1.5 lub szybkozłączka z zawleczką C-clip.\n• Zawsze wymieniaj miedzianą podkładkę lub oring przy montażu nowego czujnika.",
-        authorNick = "Tuner_Service_PL",
-        rating = 4.94f,
-        ratingVotesCount = 31
+        authorNick = "Tuner_Service_PL"
       ),
 
       // 6. Szerokopasmowa sonda Bosch LSU 4.9
@@ -339,9 +329,7 @@ object DefaultTuningData {
         ),
         pullupRequired = false,
         importantNotes = "• Wtyczka: Kompaktowa 6-pinowa z wbudowanym rezystorem kalibracyjnym Rcal w obudowie wtyku.\n• ZAWSZE montować sondę pod kątem min. 10° powyżej poziomu, aby skropliny wody w wydechu nie niszczyły rozgrzanej ceramiki.\n• Nigdy nie zostawiaj sondy w wydechu bez podłączonego zasilania grzałki podczas pracy silnika (ulegnie zasnufferowaniu/sadzeniu).",
-        authorNick = "AFR_Master",
-        rating = 4.88f,
-        ratingVotesCount = 33
+        authorNick = "AFR_Master"
       ),
 
       // 7. Wtryskiwacze Bosch EV14 630cc (Z tabelami Dead Time dla ciśnienia 3.0 bar i 4.0 bar)
@@ -413,9 +401,7 @@ object DefaultTuningData {
           )
         ),
         importantNotes = "• Wtyczka: USCAR / EV6 (dostępne adaptery do klasycznego EV1 Bosch Jetronic).\n• Rezystancja cewki: 12.0 Ω (High-Z) – nie wymaga rezystorów 'drop resistor', sterowanie nasyceniem standardowe.\n• O-ringi: 14mm viton (góra i dół).",
-        authorNick = "TurboSpec_PL",
-        rating = 5.0f,
-        ratingVotesCount = 28
+        authorNick = "TurboSpec_PL"
       ),
 
       // 8. Czujnik ciśnienia paliwa Bosch 0-10 bar
@@ -469,9 +455,7 @@ object DefaultTuningData {
         ),
         pullupRequired = false,
         importantNotes = "• Zakres pomiarowy: 0 - 10 bar (względne).\n• Napięcie zasilania: wyłącznie stabilizowane +5V VREF z ECU.\n• Wzór kalibracji: 0.5V = 0.0 bar, 4.5V = 10.0 bar (nachylenie: 2.5 bar/V).\n• Zabezpieczenie silnika: W EMU skonfiguruj 'Fuel Pressure Protection' (odcięcie doładowania w przypadku spadku ciśnienia paliwa).",
-        authorNick = "Motorsport_PL",
-        rating = 5.0f,
-        ratingVotesCount = 14
+        authorNick = "Motorsport_PL"
       ),
 
       // 9. Przepustnica Bosch 68mm DBW (Drive-by-Wire)
@@ -543,9 +527,7 @@ object DefaultTuningData {
         ),
         pullupRequired = false,
         importantNotes = "• Średnica gardzieli (wewnętrzna): 68.0 mm.\n• Średnica zewnętrzna (dolot): 76.0 mm (standard 3 cale pod łącznik silikonowy).\n• Rozstaw śrub montażowych: 60 × 60 mm (kwadrat), przekątna 84.8 mm.\n• Sterowanie: Wymaga wyjścia DBW z mostkiem H (np. EMU Black piny G20/G21).\n• Bezpieczeństwo: Zawsze podłączaj oba kanały TPS (TPS1 i TPS2) dla redundancji.",
-        authorNick = "VAG_Tuner",
-        rating = 5.0f,
-        ratingVotesCount = 32
+        authorNick = "VAG_Tuner"
       )
     )
   }
