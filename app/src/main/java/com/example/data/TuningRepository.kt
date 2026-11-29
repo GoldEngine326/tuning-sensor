@@ -784,12 +784,18 @@ class TuningRepository(
 
   fun startListeningToModerationRequests() {
     moderationListener?.remove()
-    moderationListener = db.collection("moderation_requests")
-      .addSnapshotListener { snapshot, error ->
-        if (error != null) {
-          Log.w("TuningRepository", "Błąd pobierania wniosków moderacji: ${error.message}")
-          return@addSnapshotListener
-        }
+    val uid = auth.currentUser?.uid ?: return
+    val query = if (isAdmin()) {
+      db.collection("moderation_requests")
+    } else {
+      db.collection("moderation_requests").whereEqualTo("requesterId", uid)
+    }
+
+    moderationListener = query.addSnapshotListener { snapshot, error ->
+      if (error != null) {
+        Log.w("TuningRepository", "Błąd pobierania wniosków moderacji: ${error.message}")
+        return@addSnapshotListener
+      }
         if (snapshot != null) {
           val list = snapshot.documents.mapNotNull { doc ->
             try {

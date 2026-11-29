@@ -60,7 +60,8 @@ service cloud.firestore {
 
     // User profiles for persistent nickname & preferences across devices and logins
     match /users/{userId} {
-      allow get, list: if isSignedIn();
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
       allow create, update: if isSignedIn() && request.auth.uid == userId;
       allow delete: if false;
     }
@@ -111,7 +112,7 @@ service cloud.firestore {
 
     // Moderation requests queue: users submit requests, only administrator approves/rejects
     match /moderation_requests/{requestId} {
-      allow get, list: if isSignedIn();
+      allow get, list: if isSignedIn() && (isAdmin() || resource.data.requesterId == request.auth.uid);
       allow create: if isSignedIn() &&
                        incoming().requesterId == request.auth.uid &&
                        incoming().status == 'PENDING' &&
