@@ -133,7 +133,7 @@ object AuthManager {
         val rawMsg = e.localizedMessage ?: e.message ?: e.javaClass.simpleName
         val friendlyMessage = when {
           rawMsg.contains("10:") || rawMsg.contains("DEVELOPER_ERROR") || rawMsg.contains("12500") || rawMsg.contains("ApiException: 10") -> {
-            "Błąd podpisu aplikacji (DEVELOPER_ERROR 10): Odcisk klucza SHA-1 zainstalowanego pliku APK nie pasuje do zarejestrowanego w Firebase. Aby logowanie Google działało, zainstaluj wersję Debug zbudowaną w Android Studio (z dołączonym kluczem debug.keystore) lub pobierz gotowy plik APK bezpośrednio z menu AI Studio."
+            "Błąd podpisu aplikacji (DEVELOPER_ERROR 10): Odcisk klucza SHA-1 zainstalowanego pliku APK nie pasuje do zarejestrowanego w Firebase. Aby logowanie Google działało, zainstaluj wersję Debug zbudowaną w Android Studio (z dołączonym kluczem debug.keystore) lub pobierz gotowy plik APK z sekcji Releases na GitHubie."
           }
           rawMsg.contains("16:") || rawMsg.contains("Cannot find a matching credential") -> {
             "Nie wybrano konta Google lub brak dostępnych poświadczeń na urządzeniu."
