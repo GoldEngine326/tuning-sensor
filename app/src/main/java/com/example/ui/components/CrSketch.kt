@@ -100,14 +100,14 @@ private fun DrawScope.drawSketch(measurer: TextMeasurer, plate: Boolean, dimText
   val vx2 = boreR - bore * 0.27f
   val vw = bore * 0.24f
   // kanały dolotowy i wydechowy
-  drawPoly(GasColor, Offset(left, top + d(40f)), Offset(vx1 + vw / 2, roof), Offset(vx1 - vw / 2, roof), Offset(left, top + d(62f)))
-  drawPoly(GasColor, Offset(right, top + d(40f)), Offset(vx2 - vw / 2, roof), Offset(vx2 + vw / 2, roof), Offset(right, top + d(62f)))
+  drawPoly(GasColor, listOf(Offset(left, top + d(40f)), Offset(vx1 + vw / 2, roof), Offset(vx1 - vw / 2, roof), Offset(left, top + d(62f))))
+  drawPoly(GasColor, listOf(Offset(right, top + d(40f)), Offset(vx2 - vw / 2, roof), Offset(vx2 + vw / 2, roof), Offset(right, top + d(62f))))
   // komora spalania (dach dwuspadowy)
-  drawPoly(GasColor, Offset(boreL, headB), Offset(boreL + bore * 0.14f, roof), Offset(boreR - bore * 0.14f, roof), Offset(boreR, headB))
+  drawPoly(GasColor, listOf(Offset(boreL, headB), Offset(boreL + bore * 0.14f, roof), Offset(boreR - bore * 0.14f, roof), Offset(boreR, headB)))
   // zawory ze sprężynami
   for (vx in listOf(vx1, vx2)) {
     drawLine(MetalColor, Offset(vx, roof), Offset(vx, top + d(4f)), d(3f))
-    drawPoly(MetalColor, Offset(vx - vw / 2, roof + d(4f)), Offset(vx + vw / 2, roof + d(4f)), Offset(vx + d(2f), roof - d(2f)), Offset(vx - d(2f), roof - d(2f)))
+    drawPoly(MetalColor, listOf(Offset(vx - vw / 2, roof + d(4f)), Offset(vx + vw / 2, roof + d(4f)), Offset(vx + d(2f), roof - d(2f)), Offset(vx - d(2f), roof - d(2f))))
     for (i in 0 until 6) {
       val xa = if (i % 2 == 1) vx - d(6f) else vx + d(6f)
       val xb = if (i % 2 == 1) vx + d(6f) else vx - d(6f)
@@ -172,7 +172,7 @@ private fun DrawScope.drawSketch(measurer: TextMeasurer, plate: Boolean, dimText
     drawLine(GasColor, Offset(pL, pTop + d(dy)), Offset(pL + pW, pTop + d(dy)), d(1.5f))
   }
   val pinY = pTop + d(38f)
-  drawPoly(RodColor, Offset(cx - d(8f), pinY), Offset(cx + d(8f), pinY), Offset(cx + d(13f), h), Offset(cx - d(13f), h))
+  drawPoly(RodColor, listOf(Offset(cx - d(8f), pinY), Offset(cx + d(8f), pinY), Offset(cx + d(13f), h), Offset(cx - d(13f), h)))
   drawCircle(MetalColor, d(9f), Offset(cx, pinY))
   drawCircle(RodColor, d(4f), Offset(cx, pinY))
 
@@ -194,7 +194,7 @@ private fun DrawScope.drawSketch(measurer: TextMeasurer, plate: Boolean, dimText
   dimension(measurer, w * 0.75f, right, dimTop, dimBottom, dimText, dimColor)
 }
 
-private fun DrawScope.drawPoly(color: Color, vararg pts: Offset) {
+private fun DrawScope.drawPoly(color: Color, pts: List<Offset>) {
   val path = Path().apply {
     moveTo(pts[0].x, pts[0].y)
     for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
