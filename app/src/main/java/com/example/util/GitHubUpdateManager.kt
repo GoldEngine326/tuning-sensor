@@ -155,6 +155,9 @@ object GitHubUpdateManager {
       // Obsługa przekierowań (GitHub Releases przekierowuje do AWS S3)
       while (true) {
         val url = URL(redirectUrl)
+        if (!url.protocol.equals("https", ignoreCase = true)) {
+          throw java.io.IOException("Odrzucono niezabezpieczony adres pobierania (wymagane HTTPS).")
+        }
         connection = url.openConnection() as HttpURLConnection
         connection.instanceFollowRedirects = false
         connection.setRequestProperty("User-Agent", "TuningSensor-AndroidApp")
@@ -168,10 +171,18 @@ object GitHubUpdateManager {
             status == HttpURLConnection.HTTP_SEE_OTHER ||
             status == 307 || status == 308
         ) {
-          redirectUrl = connection.getHeaderField("Location")
+          val location = connection.getHeaderField("Location")
+            ?: throw java.io.IOException("Serwer GitHuba nie podał adresu przekierowania.")
+          redirectUrl = URL(url, location).toString()
+          connection.disconnect()
           redirectCount++
-          if (redirectCount > 5) break
+          if (redirectCount > 5) {
+            throw java.io.IOException("Zbyt wiele przekierowań przy pobieraniu aktualizacji.")
+          }
           continue
+        }
+        if (status != HttpURLConnection.HTTP_OK) {
+          throw java.io.IOException("Serwer zwrócił kod $status przy pobieraniu aktualizacji.")
         }
         break
       }
