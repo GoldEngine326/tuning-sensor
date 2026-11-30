@@ -118,6 +118,8 @@ import com.example.ui.theme.TunerCyan
 import com.example.ui.theme.TuningRed
 import androidx.compose.material.icons.filled.Cable
 import java.util.UUID
+import com.example.ui.components.PhotoTableImportButton
+import com.example.ui.components.PhotoTableRow
 
 data class PinDraft(
   val id: String = UUID.randomUUID().toString(),
@@ -149,6 +151,18 @@ data class DeadTimeTableDraft(
   val notes: String = "",
   val points: androidx.compose.runtime.snapshots.SnapshotStateList<DeadTimePointDraft> = androidx.compose.runtime.mutableStateListOf()
 )
+
+/** Wstawia wiersze odczytane ze zdjęcia do tabeli punktów formularza. */
+private fun applyPhotoRows(
+  list: androidx.compose.runtime.snapshots.SnapshotStateList<CalPointDraft>,
+  rows: List<PhotoTableRow>,
+  inUnit: String,
+  outUnit: String,
+  replace: Boolean
+) {
+  if (replace) list.clear()
+  list.addAll(rows.map { CalPointDraft(inVal = it.x, inUnit = inUnit, outVal = it.y, outUnit = outUnit) })
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -2485,6 +2499,18 @@ fun AddComponentDialog(
                   Text("Dodaj napięcie i czas", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
               }
+              Spacer(Modifier.height(6.dp))
+              PhotoTableImportButton(
+                xLabel = "Napięcie [V]",
+                yLabel = "Dead Time [ms]",
+                inputUnit = null,
+                outputUnit = null,
+                accent = TunerAmber,
+                onInsert = { rows, _, _, replace ->
+                  if (replace) tableDraft.points.clear()
+                  tableDraft.points.addAll(rows.map { DeadTimePointDraft(voltage = it.x, timeMs = it.y) })
+                }
+              )
 
               Spacer(Modifier.height(8.dp))
 
@@ -2660,6 +2686,19 @@ fun AddComponentDialog(
               Spacer(Modifier.width(6.dp))
               Text("Dodaj napięcie i czas dwell", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
+            Spacer(Modifier.height(6.dp))
+            PhotoTableImportButton(
+              xLabel = "Napięcie [${tableInputUnit}]",
+              yLabel = "Dwell [${tableOutputUnit}]",
+              inputUnit = tableInputUnit,
+              outputUnit = tableOutputUnit,
+              accent = TunerAmber,
+              onInsert = { rows, inU, outU, replace ->
+                inU?.let { tableInputUnit = it }
+                outU?.let { tableOutputUnit = it }
+                applyPhotoRows(calPointsList, rows, tableInputUnit, tableOutputUnit, replace)
+              }
+            )
 
             Spacer(Modifier.height(10.dp))
 
@@ -2873,6 +2912,19 @@ fun AddComponentDialog(
               Spacer(Modifier.width(6.dp))
               Text("Dodaj kolejny wiersz temperatury i oporu", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
+            Spacer(Modifier.height(6.dp))
+            PhotoTableImportButton(
+              xLabel = "Temperatura [${resTableInputUnit.ifBlank { "°C" }}]",
+              yLabel = "Rezystancja [${resTableOutputUnit.ifBlank { "Ω" }}]",
+              inputUnit = resTableInputUnit,
+              outputUnit = resTableOutputUnit,
+              accent = TunerCyan,
+              onInsert = { rows, inU, outU, replace ->
+                inU?.let { resTableInputUnit = it }
+                outU?.let { resTableOutputUnit = it }
+                applyPhotoRows(resPointsList, rows, resTableInputUnit, resTableOutputUnit, replace)
+              }
+            )
 
             Spacer(Modifier.height(8.dp))
 
@@ -3035,6 +3087,19 @@ fun AddComponentDialog(
               Spacer(Modifier.width(6.dp))
               Text("Dodaj kolejny wiersz kalibracji", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
+            Spacer(Modifier.height(6.dp))
+            PhotoTableImportButton(
+              xLabel = "Ciśnienie [${tableInputUnit}]",
+              yLabel = "Napięcie [${tableOutputUnit}]",
+              inputUnit = tableInputUnit,
+              outputUnit = tableOutputUnit,
+              accent = TunerCyan,
+              onInsert = { rows, inU, outU, replace ->
+                inU?.let { tableInputUnit = it }
+                outU?.let { tableOutputUnit = it }
+                applyPhotoRows(calPointsList, rows, tableInputUnit, tableOutputUnit, replace)
+              }
+            )
 
             Spacer(Modifier.height(8.dp))
 
@@ -3169,6 +3234,15 @@ fun AddComponentDialog(
                 Spacer(Modifier.width(6.dp))
                 Text("Dodaj punkt IAT (°C vs Ω)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
               }
+              Spacer(Modifier.height(6.dp))
+              PhotoTableImportButton(
+                xLabel = "Temperatura [°C]",
+                yLabel = "Rezystancja [Ω]",
+                inputUnit = null,
+                outputUnit = null,
+                accent = TunerCyan,
+                onInsert = { rows, _, _, replace -> applyPhotoRows(resPointsList, rows, "°C", "Ω", replace) }
+              )
             }
           }
         }
@@ -3317,6 +3391,19 @@ fun AddComponentDialog(
               Spacer(Modifier.width(6.dp))
               Text("Dodaj punkt kalibracji", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
+            Spacer(Modifier.height(6.dp))
+            PhotoTableImportButton(
+              xLabel = "Ciśnienie [${tableInputUnit}]",
+              yLabel = "Napięcie [${tableOutputUnit}]",
+              inputUnit = tableInputUnit,
+              outputUnit = tableOutputUnit,
+              accent = TunerCyan,
+              onInsert = { rows, inU, outU, replace ->
+                inU?.let { tableInputUnit = it }
+                outU?.let { tableOutputUnit = it }
+                applyPhotoRows(calPointsList, rows, tableInputUnit, tableOutputUnit, replace)
+              }
+            )
 
             Spacer(Modifier.height(8.dp))
 
@@ -3455,6 +3542,15 @@ fun AddComponentDialog(
                 Spacer(Modifier.width(6.dp))
                 Text("Dodaj punkt temp. $pressType (°C vs Ω)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
               }
+              Spacer(Modifier.height(6.dp))
+              PhotoTableImportButton(
+                xLabel = "Temperatura [°C]",
+                yLabel = "Rezystancja [Ω]",
+                inputUnit = null,
+                outputUnit = null,
+                accent = TunerCyan,
+                onInsert = { rows, _, _, replace -> applyPhotoRows(resPointsList, rows, "°C", "Ω", replace) }
+              )
             }
           }
         }
@@ -3693,6 +3789,19 @@ fun AddComponentDialog(
               Spacer(Modifier.width(6.dp))
               Text("Dodaj punkt charakterystyki", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
+            Spacer(Modifier.height(6.dp))
+            PhotoTableImportButton(
+              xLabel = "Wejście [${tableInputUnit}]",
+              yLabel = "Wyjście [${tableOutputUnit}]",
+              inputUnit = tableInputUnit,
+              outputUnit = tableOutputUnit,
+              accent = TunerCyan,
+              onInsert = { rows, inU, outU, replace ->
+                inU?.let { tableInputUnit = it }
+                outU?.let { tableOutputUnit = it }
+                applyPhotoRows(calPointsList, rows, tableInputUnit, tableOutputUnit, replace)
+              }
+            )
 
             Spacer(Modifier.height(8.dp))
 
@@ -3848,6 +3957,19 @@ fun AddComponentDialog(
                 Spacer(Modifier.width(6.dp))
                 Text("Dodaj punkt oporności", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
               }
+              Spacer(Modifier.height(6.dp))
+              PhotoTableImportButton(
+                xLabel = "Wejście [${resTableInputUnit}]",
+                yLabel = "Oporność [${resTableOutputUnit}]",
+                inputUnit = resTableInputUnit,
+                outputUnit = resTableOutputUnit,
+                accent = TunerAmber,
+                onInsert = { rows, inU, outU, replace ->
+                  inU?.let { resTableInputUnit = it }
+                  outU?.let { resTableOutputUnit = it }
+                  applyPhotoRows(resPointsList, rows, resTableInputUnit, resTableOutputUnit, replace)
+                }
+              )
 
               Spacer(Modifier.height(8.dp))
 
@@ -3938,6 +4060,15 @@ fun AddComponentDialog(
                 Spacer(Modifier.width(6.dp))
                 Text("Dodaj punkt kalibracji", fontSize = 12.sp)
               }
+              Spacer(Modifier.height(6.dp))
+              PhotoTableImportButton(
+                xLabel = "Wejście",
+                yLabel = "Wyjście [V]",
+                inputUnit = null,
+                outputUnit = null,
+                accent = TunerCyan,
+                onInsert = { rows, _, _, replace -> applyPhotoRows(calPointsList, rows, "", "V", replace) }
+              )
             }
 
             Spacer(Modifier.height(14.dp))
