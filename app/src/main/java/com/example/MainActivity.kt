@@ -28,6 +28,7 @@ import com.example.model.ModerationRequest
 import com.example.ui.screens.AddComponentDialog
 import com.example.ui.screens.CompressionCalculatorScreen
 import com.example.ui.screens.InjectorSizingScreen
+import com.example.ui.screens.TurboSizingScreen
 import com.example.ui.screens.DetailScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ModerationScreen
@@ -61,6 +62,7 @@ sealed class AppScreen {
   data object Moderation : AppScreen()
   data object CrCalculator : AppScreen()
   data object InjectorCalculator : AppScreen()
+  data object TurboCalculator : AppScreen()
 }
 
 class TuningViewModel(private val repository: TuningRepository) : ViewModel() {
@@ -496,6 +498,7 @@ fun TuningAppContent(
         onOpenMySubmissions = { showMySubmissionsDialog = true },
         onOpenCrCalculator = { currentScreen = AppScreen.CrCalculator },
         onOpenInjectorCalculator = { currentScreen = AppScreen.InjectorCalculator },
+        onOpenTurboCalculator = { currentScreen = AppScreen.TurboCalculator },
         searchQuery = homeSearchQuery,
         onSearchQueryChange = { homeSearchQuery = it },
         selectedCategory = homeSelectedCategory,
@@ -514,6 +517,13 @@ fun TuningAppContent(
 
     is AppScreen.InjectorCalculator -> {
       InjectorSizingScreen(
+        onBack = { currentScreen = AppScreen.Home },
+        modifier = Modifier.fillMaxSize()
+      )
+    }
+
+    is AppScreen.TurboCalculator -> {
+      TurboSizingScreen(
         onBack = { currentScreen = AppScreen.Home },
         modifier = Modifier.fillMaxSize()
       )
