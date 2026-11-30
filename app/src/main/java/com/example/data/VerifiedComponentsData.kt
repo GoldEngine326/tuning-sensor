@@ -223,31 +223,63 @@ object VerifiedComponentsData {
       ),
       resistanceCharacteristic = ntcChar(
         title = "Charakterystyka opornościowa IAT (NTC)",
-        points = listOf("20" to "2500"),
-        notes = "Karta podaje tylko rezystancję znamionową 2.5 kΩ ±5% przy +20 °C. Pełna krzywa jest w karcie jako wykres."
+        points = listOf(
+          "-40" to "45395", "-30" to "26114", "-20" to "15462", "-10" to "9397",
+          "0" to "5896", "10" to "3792", "20" to "2500", "30" to "1707",
+          "50" to "834", "60" to "596", "70" to "436", "80" to "323",
+          "90" to "243", "100" to "187", "120" to "113", "130" to "89"
+        ),
+        notes = "Karta Boscha dla tego numeru podaje 2.5 kΩ ±5% przy +20 °C, a pełną krzywą tylko jako wykres. Tabela pochodzi z ms4x.net dla Bosch TMAP 0 281 006 051 (ten sam termistor co Bosch 0 280 130 026) i zgadza się z kartą przy 20 °C. Strona nie podaje 40 °C i 110 °C."
       ),
       pullupRequired = true,
       pullupRecommendedValue = "nie podano w karcie",
       pullupNote = "Pin 2 to pasywny termistor NTC, więc wejście ECU musi mieć pull-up do +5 V. Karta Boscha nie podaje wartości rezystora.",
       importantNotes = "• Zasilanie: 4.5–5.5 V (typowo 5 V). Zakres pracy: -40 do +130 °C. Czas reakcji ciśnienia 1 ms.\n" +
         "• Wtyczka (akcesoria wg karty): obudowa 1 928 403 736, styki 1 928 498 060 (4 szt.), uszczelki 1 928 300 599 (4 szt.)." +
-        sources("https://www.finjector.com/documents/5226302185a2a/0281002437.pdf")
+        sources(
+          "https://www.finjector.com/documents/5226302185a2a/0281002437.pdf",
+          "https://www.ms4x.net/index.php?title=Aftermarket_Upgrade_Sensor_Data"
+        )
     ),
     TuningComponent(
       id = "verified_map_bosch_0281006059",
-      name = "MAP Bosch 0 281 006 059 / VAG 03K 906 051",
-      partNumber = "0 281 006 059 / 03K 906 051",
+      name = "TMAP Bosch 0 281 006 059 / VAG 03K 906 051 (50–400 kPa z IAT)",
+      partNumber = "0 281 006 059 / 03K 906 051 (zamiennik 0 281 006 060)",
       category = ComponentCategory.MAP_SENSOR,
-      shortDescription = "Czujnik ciśnienia doładowania Bosch stosowany w grupie VAG (TDI oraz 1.8T / 2.0T TSI). Bosch 0 281 006 059 to odpowiednik VAG 03K 906 051.",
-      pinout = emptyList(),
-      characteristic = noCharacteristic(),
-      importantNotes = "• Bosch 0 281 006 059 = VAG 03K 906 051 wg LM Performance i Mod In Japan.\n" +
-        "• ⚠️ Źródła opisują go różnie: UroTuning jako czujnik MAP 4 bar (miejsce PUT, 1.8T / 2.0T Gen3, RS3 8V, TT-RS), a inni sprzedawcy jako „czujnik wysokiego ciśnienia”. Dlatego zakres, pinout i kalibracja są puste.\n" +
-        NOT_CONFIRMED_PINOUT +
+      shortDescription = "Czujnik ciśnienia doładowania Bosch 4 bar (50–400 kPa) z wbudowanym czujnikiem temperatury powietrza (NTC). Stosowany w grupie VAG (TDI, 1.8T / 2.0T TSI).",
+      pinout = listOf(
+        pin("1", "Masa", "Masa czujnika (Ground).", PinType.SENSOR_GND),
+        pin("2", "Temperatura (NTC)", "Sygnał temperatury powietrza.", PinType.SIGNAL_OUT),
+        pin("3", "+5 V", "Zasilanie +5 V z ECU.", PinType.VREF),
+        pin("4", "Sygnał ciśnienia", "Wyjście sygnału ciśnienia.", PinType.SIGNAL_OUT)
+      ),
+      characteristic = pressureChar(
+        title = "Kalibracja ciśnienia (kPa vs V)",
+        points = listOf("50" to "0.5", "400" to "4.5"),
+        notes = "Liniowa wg ms4x.net: 0.5 V = 50 kPa, 4.5 V = 400 kPa (kPa = V × 87.5 + 6.25). Sklepy podają zakres 50–400 kPa i ograniczenie napięcia 0.25–4.48 V."
+      ),
+      resistanceCharacteristic = ntcChar(
+        title = "Charakterystyka opornościowa IAT (NTC)",
+        points = listOf(
+          "-40" to "45395", "-30" to "26114", "-20" to "15462", "-10" to "9397",
+          "0" to "5896", "10" to "3792", "20" to "2500", "30" to "1707",
+          "50" to "834", "60" to "596", "70" to "436", "80" to "323",
+          "90" to "243", "100" to "187", "120" to "113", "130" to "89"
+        ),
+        notes = "Tabela z ms4x.net dla czujnika Bosch 4 bar TMAP 0 281 006 051 (ten sam termistor co Bosch 0 280 130 026). Strona nie podaje wartości dla 40 °C i 110 °C."
+      ),
+      pullupRequired = true,
+      pullupRecommendedValue = "nie podano w źródle",
+      pullupNote = "Pin 2 to pasywny termistor NTC, więc wejście ECU musi mieć pull-up do +5 V. ms4x podaje napięcia dla pull-upu 2.49 kΩ w sterowniku BMW MS42/MS43.",
+      importantNotes = "• Bosch 0 281 006 059 = VAG 03K 906 051 wg LM Performance i Mod In Japan. ms4x.net podaje 0 281 006 060 jako zamiennik.\n" +
+        "• Pinout i kalibracja ciśnienia wg ms4x.net (sekcja „Bosch TMAP Sensor 50-400kPa (0281006059)”).\n" +
+        "• Tabela NTC pochodzi z sekcji ms4x dla Bosch 4 bar TMAP 0 281 006 051, a nie bezpośrednio dla tego numeru. Wartość 2500 Ω przy 20 °C zgadza się z kartą Boscha dla innych czujników TMAP. Jeśli masz kartę dla 0 281 006 059, sprawdź tabelę.\n" +
+        "• UroTuning opisuje go jako czujnik MAP 4 bar (1.8T / 2.0T Gen3, RS3 8V, TT-RS)." +
         sources(
+          "https://www.ms4x.net/index.php?title=Aftermarket_Upgrade_Sensor_Data",
+          "https://partsbos.shop/map-sensors/83-Bosch-0281006059-0281006060-026123202J-03K906051-03K906051A-65082040001-for-audi-man-porsche-skoda-volkswagen-4bar-4047024439016.html",
           "https://www.urotuning.com/products/4-bar-bosch-map-sensor-for-mk7-gti-03k906051",
-          "https://www.lmperformance.com/1271413/0281006059-bosch-volkswagen-tdi-intake-manifold-pressure-sensor.html",
-          "https://www.modinjapan.com/bos-sensors-bosc-0281006059.html"
+          "https://www.lmperformance.com/1271413/0281006059-bosch-volkswagen-tdi-intake-manifold-pressure-sensor.html"
         )
     ),
     TuningComponent(
