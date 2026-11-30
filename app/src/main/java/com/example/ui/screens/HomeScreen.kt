@@ -88,6 +88,7 @@ import com.example.ui.theme.TunerCyan
 import com.example.ui.theme.TuningRed
 import java.util.Locale
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
@@ -116,6 +117,7 @@ fun HomeScreen(
   onOpenMySubmissions: () -> Unit = {},
   onOpenCrCalculator: () -> Unit = {},
   onOpenInjectorCalculator: () -> Unit = {},
+  onOpenCarProjects: () -> Unit = {},
   // Search text, selected category tab and list scroll position are hoisted to the caller,
   // so they survive opening a component's detail screen and coming back to the list.
   searchQuery: String = "",
@@ -167,6 +169,10 @@ fun HomeScreen(
         onOpenInjectorCalculator = {
           drawerScope.launch { drawerState.close() }
           onOpenInjectorCalculator()
+        },
+        onOpenCarProjects = {
+          drawerScope.launch { drawerState.close() }
+          onOpenCarProjects()
         }
       )
     }
@@ -713,7 +719,8 @@ private fun AppDrawerContent(
   isAdmin: Boolean,
   onOpenNickDialog: () -> Unit,
   onOpenCrCalculator: () -> Unit,
-  onOpenInjectorCalculator: () -> Unit
+  onOpenInjectorCalculator: () -> Unit,
+  onOpenCarProjects: () -> Unit
 ) {
   val itemColors = NavigationDrawerItemDefaults.colors(
     unselectedContainerColor = Color.Transparent,
@@ -774,6 +781,16 @@ private fun AppDrawerContent(
       modifier = Modifier
         .padding(horizontal = 12.dp)
         .testTag("drawer_injector_calculator")
+    )
+    NavigationDrawerItem(
+      label = { Text("Projekt auta") },
+      icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
+      selected = false,
+      onClick = onOpenCarProjects,
+      colors = itemColors,
+      modifier = Modifier
+        .padding(horizontal = 12.dp)
+        .testTag("drawer_car_projects")
     )
 
     Text(

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.CarProjectRepository
 import com.example.data.TuningRepository
 import com.example.model.CharacteristicInfo
 import com.example.model.ComponentCategory
@@ -26,6 +27,8 @@ import com.example.model.PinInfo
 import com.example.model.TuningComponent
 import com.example.model.ModerationRequest
 import com.example.ui.screens.AddComponentDialog
+import com.example.ui.screens.CarProjectScreen
+import com.example.ui.screens.CarProjectsScreen
 import com.example.ui.screens.CompressionCalculatorScreen
 import com.example.ui.screens.InjectorSizingScreen
 import com.example.ui.screens.DetailScreen
@@ -55,12 +58,15 @@ import com.google.firebase.auth.auth
 
 sealed class AppScreen {
   data object Home : AppScreen()
-  data class Detail(val componentId: String) : AppScreen()
+  // returnTo: dokąd wraca przycisk „Wróć” (lista główna albo projekt auta).
+  data class Detail(val componentId: String, val returnTo: AppScreen = Home) : AppScreen()
   data object Add : AppScreen()
   data class Edit(val componentId: String) : AppScreen()
   data object Moderation : AppScreen()
   data object CrCalculator : AppScreen()
   data object InjectorCalculator : AppScreen()
+  data object CarProjects : AppScreen()
+  data class CarProject(val projectId: String) : AppScreen()
 }
 
 class TuningViewModel(private val repository: TuningRepository) : ViewModel() {
@@ -400,12 +406,15 @@ fun MainRoot() {
     )
   } else {
     val repository = remember { TuningRepository(context.applicationContext) }
+    // Per zalogowany użytkownik: przy zmianie konta wczytuje jego projekty.
+    val carProjectRepository = remember(currentUser?.uid) { CarProjectRepository(context.applicationContext) }
     val viewModel: TuningViewModel = viewModel(
       factory = TuningViewModelFactory(repository)
     )
 
     TuningAppContent(
       viewModel = viewModel,
+      carProjectRepository = carProjectRepository,
       onSignOut = {
         val credentialManager = CredentialManager.create(context)
         AuthManager.signOut(
@@ -425,6 +434,7 @@ fun MainRoot() {
 @Composable
 fun TuningAppContent(
   viewModel: TuningViewModel,
+  carProjectRepository: CarProjectRepository,
   onSignOut: () -> Unit = {}
 ) {
   val context = LocalContext.current
@@ -432,6 +442,7 @@ fun TuningAppContent(
   val userNick by viewModel.userNick.collectAsState()
   val moderationRequests by viewModel.moderationRequests.collectAsState()
   val pendingRequestsCount by viewModel.pendingRequestsCount.collectAsState()
+  val carProjects by carProjectRepository.projects.collectAsState()
   val isAdmin = viewModel.isAdmin()
   var showMySubmissionsDialog by remember { mutableStateOf(false) }
 
@@ -496,6 +507,7 @@ fun TuningAppContent(
         onOpenMySubmissions = { showMySubmissionsDialog = true },
         onOpenCrCalculator = { currentScreen = AppScreen.CrCalculator },
         onOpenInjectorCalculator = { currentScreen = AppScreen.InjectorCalculator },
+        onOpenCarProjects = { currentScreen = AppScreen.CarProjects },
         searchQuery = homeSearchQuery,
         onSearchQueryChange = { homeSearchQuery = it },
         selectedCategory = homeSelectedCategory,
@@ -517,6 +529,38 @@ fun TuningAppContent(
         onBack = { currentScreen = AppScreen.Home },
         modifier = Modifier.fillMaxSize()
       )
+    }
+
+    is AppScreen.CarProjects -> {
+      CarProjectsScreen(
+        projects = carProjects,
+        onBack = { currentScreen = AppScreen.Home },
+        onOpenProject = { currentScreen = AppScreen.CarProject(it.id) },
+        onCreateProject = { name ->
+          val created = carProjectRepository.createProject(name)
+          currentScreen = AppScreen.CarProject(created.id)
+        },
+        onDeleteProject = { carProjectRepository.deleteProject(it.id) },
+        modifier = Modifier.fillMaxSize()
+      )
+    }
+
+    is AppScreen.CarProject -> {
+      val project = carProjects.find { it.id == screen.projectId }
+      if (project != null) {
+        CarProjectScreen(
+          project = project,
+          components = components,
+          onBack = { currentScreen = AppScreen.CarProjects },
+          onRename = { carProjectRepository.renameProject(project.id, it) },
+          onSetParts = { category, ids -> carProjectRepository.setParts(project.id, category, ids) },
+          onRemovePart = { category, id -> carProjectRepository.removePart(project.id, category, id) },
+          onOpenComponent = { comp -> currentScreen = AppScreen.Detail(comp.id, returnTo = screen) },
+          modifier = Modifier.fillMaxSize()
+        )
+      } else {
+        LaunchedEffect(screen.projectId) { currentScreen = AppScreen.CarProjects }
+      }
     }
 
     is AppScreen.Moderation -> {
@@ -551,7 +595,7 @@ fun TuningAppContent(
       if (component != null) {
         DetailScreen(
           component = component,
-          onBack = { currentScreen = AppScreen.Home },
+          onBack = { currentScreen = screen.returnTo },
           onEditClick = { comp ->
             currentScreen = AppScreen.Edit(comp.id)
           },
