@@ -285,11 +285,13 @@ object VerifiedComponentsData {
       pullupRecommendedValue = "nie podano w źródle",
       importantNotes = "• 2 piny, wtyczka w kształcie litery D, czujnik NTC, obudowa czarno-szara, głębokość 20 mm, klucz 21 mm (wg Sensorgal).\n" +
         "• VAG Parts podaje 05C 919 501 jako odpowiednik.\n" +
-        "• Tabela rezystancji: brak karty producenta, więc pole jest puste.\n" + NOT_CONFIRMED_PINOUT +
+        "• Tabela rezystancji: brak karty producenta, więc pole jest puste.\n" +
+        "• Instrukcje serwisowe VW / Audi dla czujnika G62 (oraz G42) podają tylko dwa punkty z wykresu: 30 °C = 1500–2000 Ω i 80 °C = 275–375 Ω. Pełnej tabeli nie ma (tylko wykres), więc charakterystyka zostaje pusta. Instrukcje nie podają numeru części.\n" + NOT_CONFIRMED_PINOUT +
         sources(
           "https://www.sensorgal.com/coolant-temperature-sensor-06a919501-volkswagen-go",
           "https://www.vagparts.com.au/products/06a919501a",
-          "https://www.28carparts.com/en/audi-vw-06a-919-501a-coolant-temperature-sensor.html"
+          "https://www.28carparts.com/en/audi-vw-06a-919-501a-coolant-temperature-sensor.html",
+          "https://workshop-manuals.com/volkswagen/golf-mk4/power_unit/simos_injection_and_ignition_system/mixture_preparation_system_electronic_inj.gas/checking_components/checking_coolant_temperature_sender/"
         )
     ),
     TuningComponent(
@@ -303,10 +305,11 @@ object VerifiedComponentsData {
       pullupRequired = true,
       pullupRecommendedValue = "nie podano w źródle",
       importantNotes = "• W mojej wstępnej liście był numer 06A 905 379. Sklepy dla 1.8T podają czujnik temperatury powietrza 06B 905 379 D (oraz 06B 905 379 G).\n" +
-        NOT_CONFIRMED_PINOUT + "\n• Tabela rezystancji: brak w źródłach." +
+        NOT_CONFIRMED_PINOUT + "\n• Tabela rezystancji: brak w źródłach. Instrukcja VW (Passat 1.8T AEB) mówi, że wykres dla G62 dotyczy też czujnika powietrza G42 i podaje: 30 °C = 1500–2000 Ω, 80 °C = 275–375 Ω. Nie ma tam numeru części." +
         sources(
           "https://www.ecstuning.com/b-genuine-volkswagen-audi-parts/air-temperature-sensor/06b905379d/",
-          "https://www.ecstuning.com/Volkswagen-Jetta_IV--1.8T/Engine/Intake/Sensors/Temperature/"
+          "https://www.ecstuning.com/Volkswagen-Jetta_IV--1.8T/Engine/Intake/Sensors/Temperature/",
+          "https://manuals.autorepairshq.com/Volkswagen/1998/Passat%20Wagon%20%283B5%29%20L4-1.8L%20Turbo%20%28AEB%29/Repair%20and%20Diagnosis/Specifications/Electrical%20Specifications/Coolant%20Temperature%20Sensor%2FSwitch%20%28For%20Computer%29"
         )
     ),
     run {
@@ -344,18 +347,48 @@ object VerifiedComponentsData {
           )
       )
     },
-    TuningComponent(
-      id = "verified_temp_gm_25036751",
-      name = "Czujnik temperatury powietrza GM 25036751 (otwarty element)",
-      partNumber = "GM 25036751",
-      category = ComponentCategory.TEMP_SENSOR,
-      shortDescription = "Czujnik temperatury powietrza GM z otwartym elementem (szybka reakcja).",
-      pinout = emptyList(),
-      characteristic = noCharacteristic(),
-      pullupRequired = true,
-      pullupRecommendedValue = "nie podano w źródle",
-      importantNotes = NOT_CONFIRMED_PINOUT + "\n• Tabela rezystancji: nie znalazłem karty dla tego numeru. Karta Delphi dla 12146312 dotyczy czujnika cieczy, więc nie jest tu przepisana."
-    ),
+    run {
+      val iatTable = ntcChar(
+        title = "Charakterystyka opornościowa NTC (Delphi 25036751)",
+        points = listOf(
+          "-40" to "99326", "-35" to "71332", "-30" to "51791", "-25" to "37994",
+          "-20" to "28146", "-15" to "21044", "-10" to "15873", "-5" to "12073",
+          "0" to "9256", "5" to "7153", "10" to "5572", "15" to "4373",
+          "20" to "3457", "25" to "2752", "30" to "2205", "35" to "1778",
+          "40" to "1443", "45" to "1177", "50" to "965", "55" to "796",
+          "60" to "660", "65" to "551", "70" to "462", "75" to "389",
+          "80" to "329", "85" to "279", "90" to "238.1", "95" to "203.9",
+          "100" to "175.3", "105" to "151.3", "110" to "131.0", "115" to "113.9",
+          "120" to "99.4", "125" to "87.0", "130" to "76.4", "135" to "67.3",
+          "140" to "59.4", "145" to "52.6", "150" to "46.7"
+        ),
+        notes = "Wartości bez obciążenia z karty Delphi/Packard „6751 Data Sheet” (te same liczby w karcie Merit)."
+      )
+      TuningComponent(
+        id = "verified_temp_gm_25036751",
+        name = "Czujnik temperatury powietrza GM 25036751 (otwarty element)",
+        partNumber = "GM 25036751",
+        category = ComponentCategory.TEMP_SENSOR,
+        shortDescription = "Czujnik temperatury powietrza GM (Delphi), gwint 3/8-18 NPTF, 2 przewody.",
+        pinout = listOf(
+          pin("A", "Sygnał NTC", "Do wejścia temperatury w ECU, z pull-upem do 5 V.", PinType.SIGNAL_IN),
+          pin("B", "Masa", "Masa czujników ECU.", PinType.SENSOR_GND)
+        ),
+        characteristic = iatTable,
+        resistanceCharacteristic = iatTable,
+        pullupRequired = true,
+        pullupRecommendedValue = "nie podano w karcie",
+        pullupNote = "Karta Delphi pokazuje schemat z rezystorem pull-up do 5 V w ECU, ale nie podaje jego wartości.",
+        importantNotes = "• Opis pinów A (sygnał) i B (masa) wg DIYAutoTune. Karta Delphi nie oznacza pinów, a termistor NTC nie ma biegunowości.\n" +
+          "• Wtyczka z uszczelką wg karty: 12162197. Gwint 3/8-18 NPTF, klucz 18.9 mm (3/4\"), moment dokręcania 20 Nm, zakres pracy −40…135 °C.\n" +
+          "• DIYAutoTune podaje 3 punkty kalibracji: −40 °F = 100 700 Ω, 87 °F = 2 238 Ω, 146 °F = 177 Ω. Są zgodne z tabelą Delphi." +
+          sources(
+            "https://cdn.shopify.com/s/files/1/0063/7249/1316/files/GM_Intake_Air_Temp.pdf",
+            "https://resources.ampheo.com/static/datasheets/merit-automotive-electronics-systems/25036751.pdf",
+            "https://diyautotune.com/product/gm-open-element-iat-sensor"
+          )
+      )
+    },
 
     // ───────────────────────── STEROWNIKI ECU ─────────────────────────
     TuningComponent(
@@ -528,7 +561,7 @@ object VerifiedComponentsData {
       injectorImpedance = "Wysoko-omowy (High-Z), 8.4 Ω",
       importantNotes = "• W mojej wstępnej liście był opisany jako około 1000cc. Sprzedawca podaje 2200 cc/min (210 lb/h) przy 3.0 bar.\n" +
         "• Wydatek wg sprzedawcy: 2200 cc przy 3 bar, 2550 cc przy 4 bar, 2800 cc przy 5 bar (płyn testowy ASNU, +23 °C).\n" +
-        "• Rezystancja 8.4 Ω, wtyczka Denso, o-ringi 14 mm góra i dół, struga typu V.\n" +
+        "• Rezystancja 8.4 Ω, wtyczka Denso, o-ringi 14 mm góra i dół, długość 34.0 mm, struga typu V.\n" +
         "• Dead-time: nie znalazłem tabeli w źródle, więc pole jest puste." +
         sources("https://treperformance.com/i-23901678-genuine-bosch-0280158821-2200cc-short-fuel-injectors-1.html")
     ),
@@ -537,11 +570,19 @@ object VerifiedComponentsData {
       name = "Wtryskiwacz Siemens Deka 110324",
       partNumber = "110324 (FI114992)",
       category = ComponentCategory.INJECTORS,
-      shortDescription = "Wtryskiwacz Siemens Deka w formacie EV1.",
+      shortDescription = "Wtryskiwacz Siemens Deka 80 lb/h (875 cc/min przy 3 bar), format EV1, wysoko-omowy.",
       pinout = emptyList(),
       characteristic = noCharacteristic(),
-      importantNotes = "• Źródła podają sprzeczne dane: tytuł wątku na HP Academy mówi „80 lb”, pytający pisze „830cc”, a w mojej wstępnej liście był opisany jako 60 lb. Dlatego wydatek i dead-time są puste. Sprawdź oznaczenie na korpusie." +
-        sources("https://www.hpacademy.com/forum/general-tuning-discussion/show/110324-fi114992-siemens-deka-ev1-80lb-fuel-injector-battery-offsets")
+      flowRateCc = 875.0,
+      flowPressureBar = 3.0,
+      injectorImpedance = "Wysoko-omowy (High-Z), 12 Ω",
+      importantNotes = "• Wydatek 875 cc/min (80 lb/h) przy 3.0 bar (43.5 psi) wg trzech sprzedawców. Highflowfuel podaje 80 lb/h przy 39.5 psi.\n" +
+        "• Rezystancja 12 Ω (High-Z), wtyczka EV1 (Minitimer), o-ringi Viton, długość 60 mm od o-ringu do o-ringu.\n" +
+        "• Dead-time: nie znalazłem tabeli w źródłach, więc pole jest puste." +
+        sources(
+          "https://www.hpacademy.com/forum/general-tuning-discussion/show/110324-fi114992-siemens-deka-ev1-80lb-fuel-injector-battery-offsets",
+          "https://www.bmotorsports.com/shop/product_info.php/products_id/1589"
+        )
     ),
 
     // ───────────────────────── PRZEPUSTNICE ─────────────────────────
@@ -604,12 +645,20 @@ object VerifiedComponentsData {
       boltSpacingHeightMm = 70.0,
       boltDiagonal1Mm = 99.0,
       boltDiagonal2Mm = 99.0,
-      pinout = emptyList(),
+      pinout = boschEtbPins(),
       characteristic = noCharacteristic(),
-      importantNotes = "• Rozstaw śrub 70 × 70 mm pod śruby M6 × 40 wg EFI Hardware. Przekątna 99.0 mm wyliczona z kwadratu 70 × 70.\n" +
-        "• Średnica 74 mm wg nazwy produktu u sprzedawcy. Karta Bosch Motorsport nie wymienia wersji 74 mm.\n" +
-        "• Średnica zewnętrzna kołnierza: brak w źródle.\n" + NOT_CONFIRMED_PINOUT +
-        sources("https://www.efihardware.com/products/3066/bosch-74mm-dbw-electronic-throttle-body")
+      importantNotes = "• Rozstaw śrub 70 × 70 mm wg EFI Hardware i speeding.fi. Przekątna 99.0 mm wyliczona z kwadratu 70 × 70.\n" +
+        "• Średnica 74 mm wg Bosch Motorsport Shop (Australia), speeding.fi i t7design.\n" +
+        "• Wtyczka: D 261 205 358-01 (6-pin AMP). Masa ok. 1.0 kg. Ten sam korpus bywa sprzedawany jako 0 280 750 779.\n" +
+        "• Pinout wg speeding.fi: 1 Silnik −, 2 Pot −, 3 Pot +, 4 Silnik +, 5 Pot 2, 6 Pot 1 (tak samo jak w tabeli Boscha dla innych średnic).\n" +
+        "• UWAGA: t7design podaje inny opis pinów 2, 3, 5 i 6. Przed podłączeniem sprawdź miernikiem, który pin jest masą, a który 5 V.\n" +
+        "• Średnica zewnętrzna kołnierza: brak pewnej wartości w źródłach." +
+        sources(
+          "https://www.efihardware.com/products/3066/bosch-74mm-dbw-electronic-throttle-body",
+          "https://speeding.fi/p/engine-management/engine-control/sensors/e-throttle/bosch-e-throttle-74mm-motorsport.html",
+          "https://www.bosch-motorsport-shop.com.au/electronic-throttle-body-74mm-bore",
+          "https://newbuild-2025.t7design.co.uk/0280-750-474.html"
+        )
     ),
     TuningComponent(
       id = "verified_tb_vag_06f133062t",
@@ -619,8 +668,14 @@ object VerifiedComponentsData {
       shortDescription = "Fabryczna przepustnica elektroniczna z silników VW / Audi 1.8T i 2.0T TFSI / TSI.",
       pinout = emptyList(),
       characteristic = noCharacteristic(),
-      importantNotes = "• Wymiary i pinout: nie znalazłem źródła z wartościami, więc pola są puste. Zmierz przed wpisaniem." +
-        sources("https://urotuning.com/products/throttle-body-1-8t-2-0t-06f133062t")
+      importantNotes = "• Wtyczka owalna, 6 pinów płaskich (wg UroTuning). Opisu pinów nie znalazłem, więc pinout jest pusty.\n" +
+        "• Średnica: UroTuning podaje „maksymalna średnica wlotu 59.80 mm”, a Spareto (VEMO) podaje „średnica 57 mm” bez opisu. Wartości się różnią, więc pole średnicy jest puste.\n" +
+        "• Zamienne numery wg sprzedawców: 06F 133 062 A, AB, AG, J, Q, T i inne. Pasuje m.in. do VW Golf i Passat.\n" +
+        "• Rozstaw otworów: brak w źródłach. Zmierz przed wpisaniem." +
+        sources(
+          "https://urotuning.com/products/throttle-body-1-8t-2-0t-06f133062t",
+          "https://spareto.com/products/vemo-throttle-body/v10-81-0036"
+        )
     ),
     TuningComponent(
       id = "verified_tb_bosch_0280750009",
@@ -631,8 +686,12 @@ object VerifiedComponentsData {
       pinout = emptyList(),
       characteristic = noCharacteristic(),
       importantNotes = "• W mojej wstępnej liście opisana jako „Opel / Saab”. Sprzedawca podaje, że to zamiennik VAG 06B 133 062 M (wcześniej 06B 133 062 B).\n" +
-        "• Wymiary i pinout: brak w źródle, więc pola są puste." +
-        sources("https://www.28carparts.com/en/bosch-0280750009-throttle-body.html")
+        "• Pasuje do Audi A4 (2000–2006), A4 Quattro (2000–2005) i VW Passat (2000–2005) wg Autobarn. Obudowa aluminiowa.\n" +
+        "• Wymiary i pinout: brak w źródłach, więc pola są puste." +
+        sources(
+          "https://www.28carparts.com/en/bosch-0280750009-throttle-body.html",
+          "https://www.autobarn.net/products/bosch-bosch-throttle-body-assembly-pa-bs0280750009"
+        )
     ),
 
     // ───────────────────────── SONDY LAMBDA ─────────────────────────
@@ -761,9 +820,16 @@ object VerifiedComponentsData {
       shortDescription = "Czujnik spalania stukowego (knock) z silników VAG.",
       pinout = emptyList(),
       characteristic = noCharacteristic(),
-      importantNotes = "• Pinout i parametry: nie znalazłem źródła dla tego numeru, więc pola są puste.\n" +
+      importantNotes = "• Odpowiednik Bosch: 0 261 231 146 (wg CarParts247). Inne numery: 030 905 377 D.\n" +
+        "• Wtyczka 2-pinowa (obudowy VAG 8K0 973 702 / 1J0 973 702, czarne). Opisu pinów nie znalazłem, więc pinout jest pusty.\n" +
+        "• Moment dokręcania 20 Nm (karta Hella 6PG 013 114-301).\n" +
+        "• Pasuje do aut VAG (Audi, Seat, Skoda, VW) z lat 1986–2015. Dla VW China zastąpiony numerem 03C 905 377.\n" +
         "• Karta Bosch Motorsport opisuje podobny czujnik KS4-P (0 261 231 173 / 0 261 231 188): czułość 26 ± 8 mV/g przy 5 kHz, zakres 3–25 kHz, moment dokręcania 20 ± 5 Nm. Nie potwierdziłem, że to ten sam czujnik co VAG." +
-        sources("https://cdn.shopify.com/s/files/1/0057/7712/9587/files/Knock_Sensor_KS4-P_Datasheet_51_en_23176461835.pdf")
+        sources(
+          "https://cdn.shopify.com/s/files/1/0057/7712/9587/files/Knock_Sensor_KS4-P_Datasheet_51_en_23176461835.pdf",
+          "https://carparts247.co.uk/oe-part-number/030905377c.html",
+          "https://oemwolf.com/oem-parts/030905377c.html"
+        )
     )
   )
 
