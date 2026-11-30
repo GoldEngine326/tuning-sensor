@@ -120,6 +120,7 @@ import androidx.compose.material.icons.filled.Cable
 import java.util.UUID
 import com.example.ui.components.PhotoTableImportButton
 import com.example.ui.components.PhotoTableRow
+import com.example.ui.components.PhotoPinoutImportButton
 
 data class PinDraft(
   val id: String = UUID.randomUUID().toString(),
@@ -1951,6 +1952,31 @@ fun AddComponentDialog(
               Spacer(Modifier.width(6.dp))
               Text("Dodaj pin ($connName)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             }
+            Spacer(Modifier.height(6.dp))
+            PhotoPinoutImportButton(
+              connectorName = connName,
+              onInsert = { pins, replace ->
+                val newPins = pins.map {
+                  PinDraft(
+                    pinNumber = it.pinNumber,
+                    name = it.name,
+                    description = "",
+                    wireColor = it.wireColor,
+                    type = it.type,
+                    connectorName = connName
+                  )
+                }
+                val firstIdx = pinsList.indexOfFirst { it.connectorName == connName }
+                if (replace) {
+                  pinsList.removeAll { it.connectorName == connName }
+                  val at = if (firstIdx in 0..pinsList.size) firstIdx else pinsList.size
+                  pinsList.addAll(at, newPins)
+                } else {
+                  val lastIdx = pinsList.indexOfLast { it.connectorName == connName }
+                  pinsList.addAll(if (lastIdx >= 0) lastIdx + 1 else pinsList.size, newPins)
+                }
+              }
+            )
           }
         }
       }
