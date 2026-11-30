@@ -397,6 +397,9 @@ fun AddComponentDialog(
   }
 
   // Optional resistance characteristics (charakterystyka opornościowa)
+  // Czujniki temperatury trzymają charakterystykę NTC w polu `characteristic`.
+  val existingResChar = existingComponent?.resistanceCharacteristic
+    ?: existingComponent?.characteristic?.takeIf { existingComponent?.category == ComponentCategory.TEMP_SENSOR }
   var includeResistanceChar by remember(compKey) {
     mutableStateOf(existingComponent?.resistanceCharacteristic != null || category == ComponentCategory.TEMP_SENSOR)
   }
@@ -405,18 +408,17 @@ fun AddComponentDialog(
   }
   var resTableInputUnit by remember(compKey) {
     mutableStateOf(
-      existingComponent?.resistanceCharacteristic?.points?.firstOrNull()?.inputUnit?.ifBlank { null } ?: "°C"
+      existingResChar?.points?.firstOrNull()?.inputUnit?.ifBlank { null } ?: "°C"
     )
   }
   var resTableOutputUnit by remember(compKey) {
     mutableStateOf(
-      existingComponent?.resistanceCharacteristic?.points?.firstOrNull()?.outputUnit?.ifBlank { null } ?: "Ω"
+      existingResChar?.points?.firstOrNull()?.outputUnit?.ifBlank { null } ?: "Ω"
     )
   }
   val resPointsList = remember(compKey) {
     mutableStateListOf<CalPointDraft>().apply {
-      val existingPoints = existingComponent?.resistanceCharacteristic?.points
-        ?: if (existingComponent?.category == ComponentCategory.TEMP_SENSOR) existingComponent?.characteristic?.points else null
+      val existingPoints = existingResChar?.points
       if (existingPoints != null && existingPoints.isNotEmpty()) {
         addAll(existingPoints.map {
           CalPointDraft(inVal = it.inputValue, inUnit = it.inputUnit, outVal = it.outputValue, outUnit = it.outputUnit)
@@ -435,7 +437,7 @@ fun AddComponentDialog(
     }
   }
   var resCharNotes by remember(compKey) {
-    mutableStateOf(existingComponent?.resistanceCharacteristic?.formulaOrNotes ?: "")
+    mutableStateOf(existingResChar?.formulaOrNotes ?: "")
   }
 
   // Tabela / tabele Dead Time wtryskiwacza

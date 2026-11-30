@@ -30,6 +30,13 @@ import org.json.JSONObject
 import com.example.util.ImageUtils
 import java.util.UUID
 
+/** Pola dokumentu czujnika zapisywane tylko wtedy, gdy mają wartość. */
+private val OPTIONAL_SENSOR_FIELDS = listOf(
+  "resistanceCharacteristic", "deadTimeTables", "flowRateCc", "flowPressureBar",
+  "innerDiameterMm", "outerDiameterMm", "boltSpacingWidthMm", "boltSpacingHeightMm",
+  "boltDiagonal1Mm", "boltDiagonal2Mm", "injectorImpedance", "ecuOutputsCount", "ecuBoardDimensions"
+)
+
 class TuningRepository(
   private val db: FirebaseFirestore,
   private val context: Context
@@ -434,6 +441,12 @@ class TuningRepository(
     }
     if (updatedComp.ecuBoardDimensions.isNotBlank()) {
       updatePayload["ecuBoardDimensions"] = updatedComp.ecuBoardDimensions
+    }
+
+    // Usuń z dokumentu pola opcjonalne, które użytkownik wyczyścił w edytorze
+    // (np. odznaczony czujnik kombi albo zmiana kategorii), żeby nie zostawały stare dane.
+    OPTIONAL_SENSOR_FIELDS.forEach { key ->
+      if (!updatePayload.containsKey(key)) updatePayload[key] = FieldValue.delete()
     }
 
     db.collection("sensors").document(id).update(updatePayload)
@@ -1093,6 +1106,11 @@ class TuningRepository(
         sensorMap["updatedAt"] = FieldValue.serverTimestamp()
         sensorMap["lastEditedByNick"] = "Zatwierdzone przez Admina ($adminNick)"
         sensorMap["lastEditedAt"] = FieldValue.serverTimestamp()
+
+        // Pola opcjonalne nieobecne w propozycji zostały usunięte przez autora zmiany.
+        OPTIONAL_SENSOR_FIELDS.forEach { key ->
+          if (!sensorMap.containsKey(key)) sensorMap[key] = FieldValue.delete()
+        }
 
         db.collection("sensors").document(targetId).update(sensorMap)
           .addOnSuccessListener {
