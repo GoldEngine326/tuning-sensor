@@ -444,6 +444,84 @@ class TuningRepository(
     return updatedComp
   }
 
+  /**
+   * Ile części z paczki [VerifiedComponentsData] nie ma jeszcze w bazie.
+   * Część uznajemy za obecną, gdy w bazie jest wpis o tym samym id.
+   */
+  fun countMissingVerifiedComponents(): Int {
+    val existingIds = _components.value.map { it.id }.toSet()
+    return VerifiedComponentsData.getComponents().count { it.id !in existingIds }
+  }
+
+  /**
+   * Import paczki sprawdzonych części do wspólnej bazy. Tylko dla Administratora.
+   * Każdy wpis zapisuje się pod nickiem i kontem zalogowanego Administratora.
+   * Wpisy, które już są w bazie (to samo id), są pomijane, więc import można
+   * bezpiecznie uruchomić kilka razy.
+   */
+  fun importVerifiedComponents(onComplete: (added: Int, skipped: Int, error: String?) -> Unit) {
+    if (!isAdmin()) {
+      onComplete(0, 0, "Import jest dostępny tylko dla Administratora.")
+      return
+    }
+    val uid = auth.currentUser?.uid
+    if (uid == null) {
+      onComplete(0, 0, "Brak zalogowanego użytkownika.")
+      return
+    }
+
+    val existingIds = _components.value.map { it.id }.toSet()
+    val all = VerifiedComponentsData.getComponents()
+    val toAdd = all.filter { it.id !in existingIds }
+    val skipped = all.size - toAdd.size
+    if (toAdd.isEmpty()) {
+      onComplete(0, skipped, null)
+      return
+    }
+
+    val author = _userNick.value
+    val now = System.currentTimeMillis()
+    val prepared = toAdd.map { comp ->
+      comp.copy(
+        authorNick = author,
+        authorId = uid,
+        createdAtMillis = now,
+        isUserAdded = true,
+        vectorIllustrationKey = comp.vectorIllustrationKey.ifBlank { defaultIllustrationKey(comp.category) }
+      )
+    }
+
+    val batch = db.batch()
+    for (comp in prepared) {
+      batch.set(
+        db.collection("sensors").document(comp.id),
+        createFirestorePayload(comp, uid, isCreate = true)
+      )
+    }
+    batch.commit()
+      .addOnSuccessListener {
+        val addedIds = prepared.map { it.id }.toSet()
+        _components.value = prepared + _components.value.filter { it.id !in addedIds }
+        onComplete(prepared.size, skipped, null)
+      }
+      .addOnFailureListener { e ->
+        handleFirestoreError(e, OperationType.CREATE, "sensors (import)")
+        onComplete(0, skipped, e.localizedMessage ?: "Nieznany błąd zapisu")
+      }
+  }
+
+  private fun defaultIllustrationKey(category: ComponentCategory): String = when (category) {
+    ComponentCategory.COILS -> "vw_coils"
+    ComponentCategory.MAP_SENSOR -> "map_3b"
+    ComponentCategory.ECU -> "uaefi"
+    ComponentCategory.MODULES -> "uaefi"
+    ComponentCategory.INJECTORS -> "vw_coils"
+    ComponentCategory.TEMP_SENSOR -> "bosch_iat"
+    ComponentCategory.LAMBDA -> "lsu_49"
+    ComponentCategory.THROTTLE -> "throttle"
+    else -> "map_3b"
+  }
+
   fun deleteComponent(id: String): Boolean {
     requireUserId()
     val path = "sensors/$id"
