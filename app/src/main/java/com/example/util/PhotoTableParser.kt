@@ -87,9 +87,27 @@ object PhotoTableParser {
   fun buildRows(tokens: List<OcrToken>): List<List<Double>> {
     val usable = tokens.filter { it.text.isNotBlank() && it.height > 0f }
     if (usable.isEmpty()) return emptyList()
-    val heights = usable.map { it.height }.sorted()
-    val medianH = heights[heights.size / 2]
-    val tolerance = medianH * 0.55f
+    val medianH = medianHeight(usable)
+    return groupLines(usable).mapNotNull { row ->
+      val merged = mergeSplitNumbers(row, medianH)
+      val numbers = merged.mapNotNull { parseNumber(it.text) }
+      numbers.takeIf { it.isNotEmpty() }
+    }
+  }
+
+  internal fun medianHeight(tokens: List<OcrToken>): Float {
+    val heights = tokens.map { it.height }.sorted()
+    return heights[heights.size / 2]
+  }
+
+  /**
+   * Układa słowa w linie według położenia w pionie, od góry do dołu.
+   * W każdej linii słowa są posortowane od lewej do prawej.
+   */
+  fun groupLines(tokens: List<OcrToken>): List<List<OcrToken>> {
+    val usable = tokens.filter { it.text.isNotBlank() && it.height > 0f }
+    if (usable.isEmpty()) return emptyList()
+    val tolerance = medianHeight(usable) * 0.55f
 
     val rows = mutableListOf<MutableList<OcrToken>>()
     val rowCenters = mutableListOf<Float>()
@@ -103,13 +121,7 @@ object PhotoTableParser {
         rowCenters.add(t.centerY)
       }
     }
-
-    return rows.mapNotNull { row ->
-      val sorted = row.sortedBy { it.left }
-      val merged = mergeSplitNumbers(sorted, medianH)
-      val numbers = merged.mapNotNull { parseNumber(it.text) }
-      numbers.takeIf { it.isNotEmpty() }
-    }
+    return rows.map { row -> row.sortedBy { it.left } }
   }
 
   /**

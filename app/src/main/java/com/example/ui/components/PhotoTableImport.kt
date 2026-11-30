@@ -154,12 +154,10 @@ fun PhotoTableImportButton(
   var showSourceDialog by remember { mutableStateOf(false) }
   var modeName by rememberSaveable { mutableStateOf(PhotoImportMode.TABLE.name) }
   val mode = PhotoImportMode.valueOf(modeName)
-  var pendingCameraUri by rememberSaveable { mutableStateOf<String?>(null) }
 
   var sourceBitmap by remember { mutableStateOf<Bitmap?>(null) }
   var croppedBitmap by remember { mutableStateOf<Bitmap?>(null) }
   var step by remember { mutableStateOf<PhotoImportStep?>(null) }
-  var loading by remember { mutableStateOf(false) }
   var previewRows by remember { mutableStateOf<List<List<Double>>>(emptyList()) }
   var previewError by remember { mutableStateOf<String?>(null) }
 
@@ -171,27 +169,11 @@ fun PhotoTableImportButton(
     previewError = null
   }
 
-  fun startWith(uri: Uri) {
-    loading = true
-    scope.launch {
-      val bmp = withContext(Dispatchers.IO) { runCatching { loadBitmap(context, uri) }.getOrNull() }
-      loading = false
-      if (bmp == null) {
-        Toast.makeText(context, "Nie udało się otworzyć zdjęcia.", Toast.LENGTH_LONG).show()
-      } else {
-        sourceBitmap = bmp
-        step = PhotoImportStep.CROP
-      }
-    }
+  val picker = rememberPhotoPicker { bmp ->
+    sourceBitmap = bmp
+    step = PhotoImportStep.CROP
   }
-
-  val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-    if (uri != null) startWith(uri)
-  }
-  val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-    val uriStr = pendingCameraUri
-    if (ok && uriStr != null) startWith(Uri.parse(uriStr))
-  }
+  val loading = picker.loading
 
   OutlinedButton(
     onClick = { showSourceDialog = true },
@@ -238,18 +220,7 @@ fun PhotoTableImportButton(
       confirmButton = {
         TextButton(onClick = {
           showSourceDialog = false
-          try {
-            val dir = File(context.cacheDir, "photo_table").apply { mkdirs() }
-            dir.listFiles()?.forEach { it.delete() }
-            val file = File(dir, "scan_${System.currentTimeMillis()}.jpg")
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-            pendingCameraUri = uri.toString()
-            cameraLauncher.launch(uri)
-          } catch (e: ActivityNotFoundException) {
-            Toast.makeText(context, "Brak aplikacji aparatu. Wybierz zdjęcie z galerii.", Toast.LENGTH_LONG).show()
-          } catch (e: Exception) {
-            Toast.makeText(context, "Nie udało się uruchomić aparatu: ${e.message}", Toast.LENGTH_LONG).show()
-          }
+          picker.launchCamera()
         }) {
           Icon(Icons.Default.CameraAlt, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
           Spacer(Modifier.width(6.dp))
@@ -259,7 +230,7 @@ fun PhotoTableImportButton(
       dismissButton = {
         TextButton(onClick = {
           showSourceDialog = false
-          galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+          picker.launchGallery()
         }) {
           Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
           Spacer(Modifier.width(6.dp))
@@ -363,6 +334,63 @@ fun PhotoTableImportButton(
   }
 }
 
+/** Wybór zdjęcia z aparatu albo galerii, wspólny dla odczytu tabel i pinoutu. */
+internal class PhotoPicker(
+  val launchCamera: () -> Unit,
+  val launchGallery: () -> Unit,
+  val loading: Boolean
+)
+
+@Composable
+internal fun rememberPhotoPicker(onBitmap: (Bitmap) -> Unit): PhotoPicker {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var pendingCameraUri by rememberSaveable { mutableStateOf<String?>(null) }
+  var loading by remember { mutableStateOf(false) }
+
+  fun startWith(uri: Uri) {
+    loading = true
+    scope.launch {
+      val bmp = withContext(Dispatchers.IO) { runCatching { loadBitmap(context, uri) }.getOrNull() }
+      loading = false
+      if (bmp == null) {
+        Toast.makeText(context, "Nie udało się otworzyć zdjęcia.", Toast.LENGTH_LONG).show()
+      } else {
+        onBitmap(bmp)
+      }
+    }
+  }
+
+  val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    if (uri != null) startWith(uri)
+  }
+  val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+    val uriStr = pendingCameraUri
+    if (ok && uriStr != null) startWith(Uri.parse(uriStr))
+  }
+
+  return PhotoPicker(
+    launchCamera = {
+      try {
+        val dir = File(context.cacheDir, "photo_table").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }
+        val file = File(dir, "scan_${System.currentTimeMillis()}.jpg")
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        pendingCameraUri = uri.toString()
+        cameraLauncher.launch(uri)
+      } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "Brak aplikacji aparatu. Wybierz zdjęcie z galerii.", Toast.LENGTH_LONG).show()
+      } catch (e: Exception) {
+        Toast.makeText(context, "Nie udało się uruchomić aparatu: ${e.message}", Toast.LENGTH_LONG).show()
+      }
+    },
+    launchGallery = {
+      galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    },
+    loading = loading
+  )
+}
+
 @Composable
 private fun ModeChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, onClick: () -> Unit) {
   FilterChip(
@@ -382,7 +410,7 @@ private fun ModeChip(label: String, icon: androidx.compose.ui.graphics.vector.Im
 }
 
 @Composable
-private fun StepTopBar(title: String, onBack: () -> Unit, backIsClose: Boolean = false, actions: @Composable () -> Unit = {}) {
+internal fun StepTopBar(title: String, onBack: () -> Unit, backIsClose: Boolean = false, actions: @Composable () -> Unit = {}) {
   Row(
     modifier = Modifier
       .fillMaxWidth()
@@ -403,7 +431,7 @@ private fun StepTopBar(title: String, onBack: () -> Unit, backIsClose: Boolean =
 }
 
 /** Prostokąt, w którym obraz jest wyświetlany przy ContentScale.Fit. */
-private fun fitRect(containerW: Float, containerH: Float, imgW: Int, imgH: Int): Rect {
+internal fun fitRect(containerW: Float, containerH: Float, imgW: Int, imgH: Int): Rect {
   val scale = min(containerW / imgW, containerH / imgH)
   val w = imgW * scale
   val h = imgH * scale
@@ -417,7 +445,7 @@ private fun fitRect(containerW: Float, containerH: Float, imgW: Int, imgH: Int):
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun CropStep(
+internal fun CropStep(
   bitmap: Bitmap,
   title: String,
   onRotate: () -> Unit,
@@ -936,7 +964,7 @@ private fun PreviewStep(
 }
 
 @Composable
-private fun CompactNumberField(value: String, onChange: (String) -> Unit, color: Color, modifier: Modifier) {
+internal fun CompactNumberField(value: String, onChange: (String) -> Unit, color: Color, modifier: Modifier) {
   OutlinedTextField(
     value = value,
     onValueChange = onChange,
@@ -995,7 +1023,7 @@ private fun MultiplierPicker(label: String, selected: Double, color: Color, onSe
 // ---------------------------------------------------------------------------------------------
 
 /** Wczytuje zdjęcie zmniejszone do rozsądnego rozmiaru i obrócone zgodnie z EXIF. */
-private fun loadBitmap(context: Context, uri: Uri, maxDim: Int = 2600): Bitmap? {
+internal fun loadBitmap(context: Context, uri: Uri, maxDim: Int = 2600): Bitmap? {
   val resolver = context.contentResolver
   val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
   resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
@@ -1017,12 +1045,12 @@ private fun loadBitmap(context: Context, uri: Uri, maxDim: Int = 2600): Bitmap? 
   return if (rotation != 0f) rotateBitmap(bmp, rotation) else bmp
 }
 
-private fun rotateBitmap(src: Bitmap, degrees: Float): Bitmap {
+internal fun rotateBitmap(src: Bitmap, degrees: Float): Bitmap {
   val m = Matrix().apply { postRotate(degrees) }
   return Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
 }
 
-private fun cropBitmap(src: Bitmap, norm: Rect): Bitmap {
+internal fun cropBitmap(src: Bitmap, norm: Rect): Bitmap {
   val x = (norm.left * src.width).roundToInt().coerceIn(0, src.width - 1)
   val y = (norm.top * src.height).roundToInt().coerceIn(0, src.height - 1)
   val w = ((norm.right - norm.left) * src.width).roundToInt().coerceIn(1, src.width - x)
@@ -1031,7 +1059,7 @@ private fun cropBitmap(src: Bitmap, norm: Rect): Bitmap {
 }
 
 /** Małe wycinki powiększamy, bo ML Kit słabo czyta znaki niższe niż ok. 16 pikseli. */
-private fun upscaleForOcr(src: Bitmap): Bitmap {
+internal fun upscaleForOcr(src: Bitmap): Bitmap {
   val target = 1600
   if (src.width >= target) return src
   val factor = min(3f, target.toFloat() / src.width)
@@ -1039,7 +1067,7 @@ private fun upscaleForOcr(src: Bitmap): Bitmap {
 }
 
 /** Rozpoznaje słowa na obrazie na telefonie (Google ML Kit, model wbudowany w aplikację). */
-private suspend fun recognizeTokens(bitmap: Bitmap): List<OcrToken> = suspendCancellableCoroutine { cont ->
+internal suspend fun recognizeTokens(bitmap: Bitmap): List<OcrToken> = suspendCancellableCoroutine { cont ->
   val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
   recognizer.process(InputImage.fromBitmap(bitmap, 0))
     .addOnSuccessListener { text ->
