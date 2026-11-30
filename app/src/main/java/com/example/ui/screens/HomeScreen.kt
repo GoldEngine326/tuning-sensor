@@ -88,6 +88,7 @@ import com.example.ui.theme.TunerCyan
 import com.example.ui.theme.TuningRed
 import java.util.Locale
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
@@ -114,6 +115,7 @@ fun HomeScreen(
   onOpenModeration: () -> Unit = {},
   onOpenMySubmissions: () -> Unit = {},
   onOpenCrCalculator: () -> Unit = {},
+  onOpenInjectorCalculator: () -> Unit = {},
   // Search text, selected category tab and list scroll position are hoisted to the caller,
   // so they survive opening a component's detail screen and coming back to the list.
   searchQuery: String = "",
@@ -161,6 +163,10 @@ fun HomeScreen(
         onOpenCrCalculator = {
           drawerScope.launch { drawerState.close() }
           onOpenCrCalculator()
+        },
+        onOpenInjectorCalculator = {
+          drawerScope.launch { drawerState.close() }
+          onOpenInjectorCalculator()
         }
       )
     }
@@ -706,7 +712,8 @@ private fun AppDrawerContent(
   userNick: String,
   isAdmin: Boolean,
   onOpenNickDialog: () -> Unit,
-  onOpenCrCalculator: () -> Unit
+  onOpenCrCalculator: () -> Unit,
+  onOpenInjectorCalculator: () -> Unit
 ) {
   val itemColors = NavigationDrawerItemDefaults.colors(
     unselectedContainerColor = Color.Transparent,
@@ -757,6 +764,16 @@ private fun AppDrawerContent(
       modifier = Modifier
         .padding(horizontal = 12.dp)
         .testTag("drawer_cr_calculator")
+    )
+    NavigationDrawerItem(
+      label = { Text("Kalkulator doboru wtryskiwaczy") },
+      icon = { Icon(Icons.Default.LocalGasStation, contentDescription = null) },
+      selected = false,
+      onClick = onOpenInjectorCalculator,
+      colors = itemColors,
+      modifier = Modifier
+        .padding(horizontal = 12.dp)
+        .testTag("drawer_injector_calculator")
     )
 
     Text(
