@@ -504,11 +504,34 @@ object VerifiedComponentsData {
       partNumber = "Bosch ME7.5 (numer zależy od auta)",
       category = ComponentCategory.ECU,
       shortDescription = "Fabryczny sterownik silników VAG 1.8T 20V (Golf IV, Audi A4 B6, TT) ze złączem 121-pin.",
-      pinout = emptyList(),
+      pinout = listOf(
+        pin("21", "Przekaźnik główny", "Sterowanie przekaźnikiem zasilania ECU (main relay).", PinType.OTHER),
+        pin("24", "Wentylator (PWM)", "Sterowanie wentylatorem PWM. Tylko A4 BEX.", PinType.SIGNAL_OUT),
+        pin("37", "Obrotomierz", "Sygnał obrotów do zegarów.", PinType.SIGNAL_OUT),
+        pin("39", "Włącznik sprzęgła", "Wejście z czujnika pedału sprzęgła.", PinType.SIGNAL_IN),
+        pin("47", "Kontrolka check engine", "Lampka błędu silnika (MIL).", PinType.SIGNAL_OUT),
+        pin("48", "Kontrolka EPC", "Lampka EPC (w MaxxECU tylko po CAN).", PinType.SIGNAL_OUT),
+        pin("54", "Prędkość pojazdu", "Wejście sygnału prędkości (VSS).", PinType.SIGNAL_IN),
+        pin("64", "Zawór odpowietrzenia zbiornika", "Canister / EVAP.", PinType.SIGNAL_OUT),
+        pin("65", "Pompa paliwa", "Sterowanie przekaźnikiem pompy paliwa.", PinType.SIGNAL_OUT),
+        pin("66", "Pompa powietrza wtórnego", "Secondary air pump.", PinType.SIGNAL_OUT),
+        pin("81", "Zużycie paliwa", "Sygnał zużycia paliwa do zegarów.", PinType.SIGNAL_OUT),
+        pin("9", "Zawór kolektora dolotowego", "Intake air solenoid.", PinType.SIGNAL_OUT),
+        pin("104", "Zawór doładowania N75", "Boost solenoid.", PinType.SIGNAL_OUT),
+        pin("105", "Zawór odcinający (IAC cutoff)", "IAC cutoff valve.", PinType.SIGNAL_OUT),
+        pin("106", "Czujnik spalania stukowego 1", "Knock sensor 1.", PinType.SIGNAL_IN),
+        pin("107", "Czujnik spalania stukowego 2", "Knock sensor 2.", PinType.SIGNAL_IN),
+        pin("115", "Zawór VVT", "Zmienne fazy rozrządu (VVT solenoid).", PinType.SIGNAL_OUT),
+        pin("116", "Termostat elektryczny", "Tylko A4 BEX.", PinType.SIGNAL_OUT),
+        pin("117", "Przepustnica DBW (silnik)", "Silnik przepustnicy elektronicznej, para 117/118.", PinType.MOTOR),
+        pin("118", "Przepustnica DBW (silnik)", "Silnik przepustnicy elektronicznej, para 117/118.", PinType.MOTOR)
+      ),
       characteristic = noCharacteristic(),
-      importantNotes = "• Pinout złącza 121-pin: źródła, które przeczytałem, pokazują go tylko jako obrazek albo interaktywną stronę, więc pole jest puste.\n" +
+      importantNotes = "• Pinout jest NIEPEŁNY: to piny złącza 121-pin wypisane przez MaxxECU w instrukcji adaptera plug-in dla ME7.5 (1.8T: AUQ, AUM, AMK, BAM, ARY, AJQ, APX, APP, APU, APY, AUL, BEX). Wtryskiwacze, cewki, masy, MAF, czujniki temperatury, wał/wałek i sonda nie są tam podane jako numery pinów.\n" +
+        "• Pełne tabele, które znalazłem w tekście (np. Elektroda), są generowane przez AI i same sobie przeczą (np. różne piny dla cewek 2–4 i wtrysków 2–4), więc ich nie wpisałem. Pełny pinout trzeba wziąć ze schematu fabrycznego dla konkretnego auta.\n" +
         "• rusEFI ma płytkę Hellen 121 VAG jako zamiennik „plug and play” dla tego złącza." +
         sources(
+          "https://maxxecu.com/webhelp/wirings-pluginecu-audi_me_75.html",
           "https://wiki.rusefi.com/Hellen121VAG",
           "https://support.haltech.com/portal/en/kb/articles/1-8-turbo-20v"
         )
@@ -632,11 +655,28 @@ object VerifiedComponentsData {
       flowRateCc = 2200.0,
       flowPressureBar = 3.0,
       injectorImpedance = "Wysoko-omowy (High-Z), 8.4 Ω",
+      deadTimeTables = listOf(
+        DeadTimeTable(
+          tableName = "ciśnienie nie podane",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("10.0", "1.13"),
+            DeadTimePoint("12.0", "0.75"),
+            DeadTimePoint("13.0", "0.59"),
+            DeadTimePoint("14.0", "0.53"),
+            DeadTimePoint("16.0", "0.41")
+          ),
+          notes = "Wartości podane na forum HP Academy (Ron Smith) jako „z karty katalogowej” dla 0280158821. Karta nie jest nazwana, ciśnienie nie podane, ms."
+        )
+      ),
       importantNotes = "• W mojej wstępnej liście był opisany jako około 1000cc. Sprzedawca podaje 2200 cc/min (210 lb/h) przy 3.0 bar.\n" +
         "• Wydatek wg sprzedawcy: 2200 cc przy 3 bar, 2550 cc przy 4 bar, 2800 cc przy 5 bar (płyn testowy ASNU, +23 °C).\n" +
         "• Rezystancja 8.4 Ω, wtyczka Denso, o-ringi 14 mm góra i dół, długość 34.0 mm, struga typu V.\n" +
-        "• Dead-time: nie znalazłem tabeli w źródle, więc pole jest puste." +
-        sources("https://treperformance.com/i-23901678-genuine-bosch-0280158821-2200cc-short-fuel-injectors-1.html")
+        "• Dead-time: tabela z forum HP Academy, podana przez użytkownika jako dane z karty katalogowej (bez nazwy karty i bez ciśnienia). Ten sam użytkownik na 1.8T podniósł potem 0.53 ms do 0.70 ms i skorygował VE, więc traktuj ją jako punkt wyjścia." +
+        sources(
+          "https://treperformance.com/i-23901678-genuine-bosch-0280158821-2200cc-short-fuel-injectors-1.html",
+          "https://www.hpacademy.com/forum/general-tuning-discussion/show/tuning-2200cc-injectors-are-low-latency/"
+        )
     ),
     TuningComponent(
       id = "verified_inj_siemens_deka_110324",
@@ -649,10 +689,39 @@ object VerifiedComponentsData {
       flowRateCc = 875.0,
       flowPressureBar = 3.0,
       injectorImpedance = "Wysoko-omowy (High-Z), 12 Ω",
+      deadTimeTables = listOf(
+        DeadTimeTable(
+          tableName = "ciśnienie nie podane",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.777"),
+            DeadTimePoint("8.5", "1.695"),
+            DeadTimePoint("9.0", "1.532"),
+            DeadTimePoint("9.5", "1.410"),
+            DeadTimePoint("10.0", "1.288"),
+            DeadTimePoint("10.5", "1.215"),
+            DeadTimePoint("11.0", "1.142"),
+            DeadTimePoint("11.5", "1.080"),
+            DeadTimePoint("12.0", "1.017"),
+            DeadTimePoint("12.5", "0.960"),
+            DeadTimePoint("13.0", "0.903"),
+            DeadTimePoint("13.8", "0.826"),
+            DeadTimePoint("14.0", "0.801"),
+            DeadTimePoint("14.5", "0.761"),
+            DeadTimePoint("15.0", "0.721"),
+            DeadTimePoint("15.5", "0.681"),
+            DeadTimePoint("16.0", "0.641")
+          ),
+          notes = "Tabela wklejona na forum LinkECU (temat 2369 o 110324 / FI114992) z dopiskiem, że pochodzi z forum Haltech. Ciśnienie paliwa nie jest podane i nie wiadomo, czy to dane producenta, czy pomiar. Traktuj jako punkt wyjścia, ms."
+        )
+      ),
       importantNotes = "• Wydatek 875 cc/min (80 lb/h) przy 3.0 bar (43.5 psi) wg trzech sprzedawców. Highflowfuel podaje 80 lb/h przy 39.5 psi.\n" +
         "• Rezystancja 12 Ω (High-Z), wtyczka EV1 (Minitimer), o-ringi Viton, długość 60 mm od o-ringu do o-ringu.\n" +
-        "• Dead-time: nie znalazłem tabeli w źródłach, więc pole jest puste." +
+        "• Dead-time: tabela z forum LinkECU, przekopiowana z forum Haltech. Brak podanego ciśnienia i źródła pomiaru, więc sprawdź ją na aucie. MoTeC ma dane dla 110324 (forum MoTeC, post z 30.08.2016), ale tylko jako obrazek, którego nie dałem rady odczytać.\n" +
+        "• Pełna tabela LinkECU ma też kroki co 0.3 V (np. 8.3 V 1.744 ms, 12.3 V 0.988 ms, 14.3 V 0.781 ms)." +
         sources(
+          "https://forums.linkecu.com/topic/2369-siemens-deka-mototron-875cc-injectors-110324-fi114992/",
+          "https://forum.motec.com.au/viewtopic.php?p=15002",
           "https://www.hpacademy.com/forum/general-tuning-discussion/show/110324-fi114992-siemens-deka-ev1-80lb-fuel-injector-battery-offsets",
           "https://www.bmotorsports.com/shop/product_info.php/products_id/1589"
         )
