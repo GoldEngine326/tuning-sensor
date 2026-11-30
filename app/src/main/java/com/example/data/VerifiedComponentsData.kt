@@ -162,6 +162,47 @@ object VerifiedComponentsData {
         )
     ),
 
+    TuningComponent(
+      id = "verified_coil_bosch_0221503407",
+      name = "Cewka Bosch Double Fire Coil 2x2 (0 221 503 407)",
+      partNumber = "0 221 503 407",
+      category = ComponentCategory.COILS,
+      shortDescription = "Podwójna cewka Bosch (2 x 2 iskry, wasted spark) bez wbudowanego modułu zapłonowego.",
+      pinout = emptyList(),
+      characteristic = CharacteristicInfo(
+        type = CharType.DWELL_TIME,
+        title = "Dwell vs napięcie przy prądzie pierwotnym 8 A (karta Bosch)",
+        inputLabel = "Napięcie instalacji (V)",
+        outputLabel = "Czas ładowania (ms)",
+        points = listOf(
+          CalibrationPoint("6", "V", "22.2", "ms"),
+          CalibrationPoint("8", "V", "8.1", "ms"),
+          CalibrationPoint("10", "V", "5.4", "ms"),
+          CalibrationPoint("12", "V", "4.1", "ms"),
+          CalibrationPoint("14", "V", "3.3", "ms"),
+          CalibrationPoint("16", "V", "2.7", "ms"),
+          CalibrationPoint("20", "V", "2.0", "ms"),
+          CalibrationPoint("22", "V", "1.8", "ms"),
+          CalibrationPoint("24", "V", "1.6", "ms")
+        ),
+        formulaOrNotes = "Wykres pokazuje kolumnę 8 A. Pełna tabela dla 5–10 A jest w notatkach. Bosch: właściwy dwell trzeba sprawdzić pomiarem prądu."
+      ),
+      importantNotes = "• Charakterystyczne czasy dwell [ms] wg karty Bosch (U_batt / prąd pierwotny 5 A, 6 A, 7 A, 8 A, 9 A, 10 A):\n" +
+        "  6 V: 6.9, 9.3, 13.1, 22.2, –, –\n" +
+        "  8 V: 4.2, 5.3, 6.7, 8.1, 9.8, 12.0\n" +
+        "  10 V: 3.0, 3.8, 4.6, 5.4, 6.2, 7.0\n" +
+        "  12 V: 2.4, 2.9, 3.5, 4.1, 4.6, 5.1\n" +
+        "  14 V: 1.9, 2.4, 2.8, 3.3, 3.6, 4.0\n" +
+        "  16 V: 1.6, 2.0, 2.4, 2.7, 3.0, 3.3\n" +
+        "  20 V: 1.2, 1.5, 1.8, 2.0, 2.3, 2.5\n" +
+        "  22 V: 1.1, 1.3, 1.6, 1.8, 2.0, 2.2\n" +
+        "  24 V: 1.0, 1.2, 1.4, 1.6, 1.8, 2.0\n" +
+        "• Wartości zmierzone bez rezystancji wiązki. Rezystancja wiązki musi być mniejsza niż rezystancja uzwojenia pierwotnego.\n" +
+        "• Cewka NIE ma wbudowanego tranzystora. Wymaga ECU z dwoma stopniami mocy zapłonu (IGBT lub BIP).\n" +
+        "• Do świec potrzebne są przewody zapłonowe. Numery na cewce oznaczają cylindry, a nie kolejność zapłonu.\n" + NOT_CONFIRMED_PINOUT +
+        sources("https://finjector.com/documents/550bedaf32fb6/Double_Fire_Coil_2x2_Datasheet_0221503407.pdf")
+    ),
+
     // ───────────────────────── MAP SENSORY ─────────────────────────
     TuningComponent(
       id = "verified_map_bosch_0281002437",
@@ -583,6 +624,748 @@ object VerifiedComponentsData {
           "https://www.hpacademy.com/forum/general-tuning-discussion/show/110324-fi114992-siemens-deka-ev1-80lb-fuel-injector-battery-offsets",
           "https://www.bmotorsports.com/shop/product_info.php/products_id/1589"
         )
+    ),
+
+    TuningComponent(
+      id = "verified_inj_bosch_0280158123",
+      name = "Wtryskiwacz Bosch 0 280 158 123",
+      partNumber = "0 280 158 123",
+      category = ComponentCategory.INJECTORS,
+      shortDescription = "Wtryskiwacz Bosch, 610 cc/min przy 3 bar (test finjector).",
+      pinout = emptyList(),
+      characteristic = noCharacteristic(),
+      flowRateCc = 610.0,
+      flowPressureBar = 3.0,
+      deadTimeTables = listOf(
+        DeadTimeTable(
+          tableName = "2.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.419"),
+            DeadTimePoint("9.0", "1.179"),
+            DeadTimePoint("10.0", "0.951"),
+            DeadTimePoint("11.0", "0.737"),
+            DeadTimePoint("12.0", "0.647"),
+            DeadTimePoint("13.0", "0.535"),
+            DeadTimePoint("14.0", "0.448"),
+            DeadTimePoint("15.0", "0.423"),
+            DeadTimePoint("16.0", "0.325")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.541"),
+            DeadTimePoint("9.0", "1.253"),
+            DeadTimePoint("10.0", "1.025"),
+            DeadTimePoint("11.0", "0.838"),
+            DeadTimePoint("12.0", "0.690"),
+            DeadTimePoint("13.0", "0.606"),
+            DeadTimePoint("14.0", "0.453"),
+            DeadTimePoint("15.0", "0.429"),
+            DeadTimePoint("16.0", "0.394")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.669"),
+            DeadTimePoint("9.0", "1.350"),
+            DeadTimePoint("10.0", "1.073"),
+            DeadTimePoint("11.0", "0.876"),
+            DeadTimePoint("12.0", "0.733"),
+            DeadTimePoint("13.0", "0.650"),
+            DeadTimePoint("14.0", "0.496"),
+            DeadTimePoint("15.0", "0.443"),
+            DeadTimePoint("16.0", "0.406")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.781"),
+            DeadTimePoint("9.0", "1.404"),
+            DeadTimePoint("10.0", "1.136"),
+            DeadTimePoint("11.0", "0.938"),
+            DeadTimePoint("12.0", "0.739"),
+            DeadTimePoint("13.0", "0.670"),
+            DeadTimePoint("14.0", "0.536"),
+            DeadTimePoint("15.0", "0.457"),
+            DeadTimePoint("16.0", "0.418")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.919"),
+            DeadTimePoint("9.0", "1.487"),
+            DeadTimePoint("10.0", "1.203"),
+            DeadTimePoint("11.0", "0.994"),
+            DeadTimePoint("12.0", "0.822"),
+            DeadTimePoint("13.0", "0.680"),
+            DeadTimePoint("14.0", "0.575"),
+            DeadTimePoint("15.0", "0.502"),
+            DeadTimePoint("16.0", "0.500")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.023"),
+            DeadTimePoint("9.0", "1.582"),
+            DeadTimePoint("10.0", "1.289"),
+            DeadTimePoint("11.0", "1.011"),
+            DeadTimePoint("12.0", "0.889"),
+            DeadTimePoint("13.0", "0.719"),
+            DeadTimePoint("14.0", "0.630"),
+            DeadTimePoint("15.0", "0.568"),
+            DeadTimePoint("16.0", "0.518")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.245"),
+            DeadTimePoint("9.0", "1.718"),
+            DeadTimePoint("10.0", "1.353"),
+            DeadTimePoint("11.0", "1.116"),
+            DeadTimePoint("12.0", "0.945"),
+            DeadTimePoint("13.0", "0.800"),
+            DeadTimePoint("14.0", "0.678"),
+            DeadTimePoint("15.0", "0.591"),
+            DeadTimePoint("16.0", "0.544")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "6.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.413"),
+            DeadTimePoint("9.0", "1.807"),
+            DeadTimePoint("10.0", "1.438"),
+            DeadTimePoint("11.0", "1.195"),
+            DeadTimePoint("12.0", "0.963"),
+            DeadTimePoint("13.0", "0.860"),
+            DeadTimePoint("14.0", "0.757"),
+            DeadTimePoint("15.0", "0.638"),
+            DeadTimePoint("16.0", "0.574")
+          ),
+          notes = "Tabela finjector (ms)."
+        )
+      ),
+      importantNotes = "• Dead-time i wydatek z karty testowej finjector (płyn testowy ASNU, 25 °C), ciśnienie paliwa 2.5–6.0 bar, napięcie 8–16 V.\n" +
+        "• Wydatek statyczny: 2.5 bar = 560 cc, 3.0 bar = 610 cc, 3.5 bar = 660 cc, 4.0 bar = 710 cc, 4.5 bar = 750 cc, 5.0 bar = 820 cc, 5.5 bar = 860 cc, 6.0 bar = 880 cc.\n" +
+        "• Korekta różnicy ciśnień (współczynnik): 2.5 bar = 1.10, 3.0 bar = 1.00, 3.5 bar = 0.92, 4.0 bar = 0.85, 4.5 bar = 0.81, 5.0 bar = 0.74, 5.5 bar = 0.70, 6.0 bar = 0.69.\n" +
+        "• Rezystancja: nie podana na karcie.\n" + NOT_CONFIRMED_PINOUT +
+        sources("https://finjector.com/documents/6450c9f86cb90/0280158123_Data.pdf")
+    ),
+    TuningComponent(
+      id = "verified_inj_bosch_0280158298",
+      name = "Wtryskiwacz Bosch 0 280 158 298",
+      partNumber = "0 280 158 298",
+      category = ComponentCategory.INJECTORS,
+      shortDescription = "Wtryskiwacz Bosch, 640 cc/min przy 3 bar (test finjector).",
+      pinout = emptyList(),
+      characteristic = noCharacteristic(),
+      flowRateCc = 640.0,
+      flowPressureBar = 3.0,
+      deadTimeTables = listOf(
+        DeadTimeTable(
+          tableName = "2.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.439"),
+            DeadTimePoint("9.0", "1.863"),
+            DeadTimePoint("10.0", "1.487"),
+            DeadTimePoint("11.0", "1.222"),
+            DeadTimePoint("12.0", "1.033"),
+            DeadTimePoint("13.0", "0.962"),
+            DeadTimePoint("14.0", "0.779"),
+            DeadTimePoint("15.0", "0.708"),
+            DeadTimePoint("16.0", "0.670")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.479"),
+            DeadTimePoint("9.0", "1.892"),
+            DeadTimePoint("10.0", "1.507"),
+            DeadTimePoint("11.0", "1.281"),
+            DeadTimePoint("12.0", "1.106"),
+            DeadTimePoint("13.0", "0.996"),
+            DeadTimePoint("14.0", "0.838"),
+            DeadTimePoint("15.0", "0.742"),
+            DeadTimePoint("16.0", "0.681")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.534"),
+            DeadTimePoint("9.0", "1.965"),
+            DeadTimePoint("10.0", "1.569"),
+            DeadTimePoint("11.0", "1.299"),
+            DeadTimePoint("12.0", "1.145"),
+            DeadTimePoint("13.0", "1.009"),
+            DeadTimePoint("14.0", "0.866"),
+            DeadTimePoint("15.0", "0.771"),
+            DeadTimePoint("16.0", "0.708")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.632"),
+            DeadTimePoint("9.0", "1.997"),
+            DeadTimePoint("10.0", "1.648"),
+            DeadTimePoint("11.0", "1.362"),
+            DeadTimePoint("12.0", "1.195"),
+            DeadTimePoint("13.0", "1.061"),
+            DeadTimePoint("14.0", "0.881"),
+            DeadTimePoint("15.0", "0.818"),
+            DeadTimePoint("16.0", "0.730")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.870"),
+            DeadTimePoint("9.0", "2.075"),
+            DeadTimePoint("10.0", "1.678"),
+            DeadTimePoint("11.0", "1.381"),
+            DeadTimePoint("12.0", "1.243"),
+            DeadTimePoint("13.0", "1.123"),
+            DeadTimePoint("14.0", "0.937"),
+            DeadTimePoint("15.0", "0.877"),
+            DeadTimePoint("16.0", "0.750")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.979"),
+            DeadTimePoint("9.0", "2.151"),
+            DeadTimePoint("10.0", "1.703"),
+            DeadTimePoint("11.0", "1.475"),
+            DeadTimePoint("12.0", "1.251"),
+            DeadTimePoint("13.0", "1.189"),
+            DeadTimePoint("14.0", "0.998"),
+            DeadTimePoint("15.0", "0.924"),
+            DeadTimePoint("16.0", "0.811")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "3.190"),
+            DeadTimePoint("9.0", "2.271"),
+            DeadTimePoint("10.0", "1.759"),
+            DeadTimePoint("11.0", "1.500"),
+            DeadTimePoint("12.0", "1.268"),
+            DeadTimePoint("13.0", "1.245"),
+            DeadTimePoint("14.0", "1.057"),
+            DeadTimePoint("15.0", "0.932"),
+            DeadTimePoint("16.0", "0.822")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "6.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "3.409"),
+            DeadTimePoint("9.0", "2.364"),
+            DeadTimePoint("10.0", "1.865"),
+            DeadTimePoint("11.0", "1.525"),
+            DeadTimePoint("12.0", "1.325"),
+            DeadTimePoint("13.0", "1.252"),
+            DeadTimePoint("14.0", "1.065"),
+            DeadTimePoint("15.0", "0.933"),
+            DeadTimePoint("16.0", "0.871")
+          ),
+          notes = "Tabela finjector (ms)."
+        )
+      ),
+      importantNotes = "• Dead-time i wydatek z karty testowej finjector (płyn testowy ASNU, 25 °C), ciśnienie paliwa 2.5–6.0 bar, napięcie 8–16 V.\n" +
+        "• Wydatek statyczny: 2.5 bar = 580 cc, 3.0 bar = 640 cc, 3.5 bar = 700 cc, 4.0 bar = 730 cc, 4.5 bar = 770 cc, 5.0 bar = 830 cc, 5.5 bar = 860 cc, 6.0 bar = 900 cc.\n" +
+        "• Korekta różnicy ciśnień (współczynnik): 2.5 bar = 1.10, 3.0 bar = 1.00, 3.5 bar = 0.91, 4.0 bar = 0.88, 4.5 bar = 0.83, 5.0 bar = 0.77, 5.5 bar = 0.74, 6.0 bar = 0.71.\n" +
+        "• Rezystancja: nie podana na karcie.\n" + NOT_CONFIRMED_PINOUT +
+        sources("https://finjector.com/documents/671f8752ae25c/0280158298_Data.pdf")
+    ),
+    TuningComponent(
+      id = "verified_inj_bosch_0280155968",
+      name = "Wtryskiwacz Bosch 0 280 155 968",
+      partNumber = "0 280 155 968",
+      category = ComponentCategory.INJECTORS,
+      shortDescription = "Wtryskiwacz Bosch, 450 cc/min przy 3 bar (test finjector).",
+      pinout = emptyList(),
+      characteristic = noCharacteristic(),
+      flowRateCc = 450.0,
+      flowPressureBar = 3.0,
+      deadTimeTables = listOf(
+        DeadTimeTable(
+          tableName = "2.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.321"),
+            DeadTimePoint("9.0", "0.970"),
+            DeadTimePoint("10.0", "0.806"),
+            DeadTimePoint("11.0", "0.642"),
+            DeadTimePoint("12.0", "0.509"),
+            DeadTimePoint("13.0", "0.395"),
+            DeadTimePoint("14.0", "0.340"),
+            DeadTimePoint("15.0", "0.231"),
+            DeadTimePoint("16.0", "0.191")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.434"),
+            DeadTimePoint("9.0", "1.103"),
+            DeadTimePoint("10.0", "0.851"),
+            DeadTimePoint("11.0", "0.695"),
+            DeadTimePoint("12.0", "0.552"),
+            DeadTimePoint("13.0", "0.460"),
+            DeadTimePoint("14.0", "0.386"),
+            DeadTimePoint("15.0", "0.327"),
+            DeadTimePoint("16.0", "0.223")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.510"),
+            DeadTimePoint("9.0", "1.197"),
+            DeadTimePoint("10.0", "0.953"),
+            DeadTimePoint("11.0", "0.731"),
+            DeadTimePoint("12.0", "0.582"),
+            DeadTimePoint("13.0", "0.479"),
+            DeadTimePoint("14.0", "0.388"),
+            DeadTimePoint("15.0", "0.371"),
+            DeadTimePoint("16.0", "0.238")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.638"),
+            DeadTimePoint("9.0", "1.339"),
+            DeadTimePoint("10.0", "1.013"),
+            DeadTimePoint("11.0", "0.818"),
+            DeadTimePoint("12.0", "0.679"),
+            DeadTimePoint("13.0", "0.521"),
+            DeadTimePoint("14.0", "0.418"),
+            DeadTimePoint("15.0", "0.400"),
+            DeadTimePoint("16.0", "0.315")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.735"),
+            DeadTimePoint("9.0", "1.355"),
+            DeadTimePoint("10.0", "1.074"),
+            DeadTimePoint("11.0", "0.823"),
+            DeadTimePoint("12.0", "0.748"),
+            DeadTimePoint("13.0", "0.577"),
+            DeadTimePoint("14.0", "0.448"),
+            DeadTimePoint("15.0", "0.407"),
+            DeadTimePoint("16.0", "0.327")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.931"),
+            DeadTimePoint("9.0", "1.457"),
+            DeadTimePoint("10.0", "1.165"),
+            DeadTimePoint("11.0", "0.907"),
+            DeadTimePoint("12.0", "0.782"),
+            DeadTimePoint("13.0", "0.592"),
+            DeadTimePoint("14.0", "0.549"),
+            DeadTimePoint("15.0", "0.413"),
+            DeadTimePoint("16.0", "0.359")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.077"),
+            DeadTimePoint("9.0", "1.539"),
+            DeadTimePoint("10.0", "1.260"),
+            DeadTimePoint("11.0", "0.995"),
+            DeadTimePoint("12.0", "0.792"),
+            DeadTimePoint("13.0", "0.617"),
+            DeadTimePoint("14.0", "0.550"),
+            DeadTimePoint("15.0", "0.449"),
+            DeadTimePoint("16.0", "0.398")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "6.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.225"),
+            DeadTimePoint("9.0", "1.704"),
+            DeadTimePoint("10.0", "1.339"),
+            DeadTimePoint("11.0", "1.066"),
+            DeadTimePoint("12.0", "0.855"),
+            DeadTimePoint("13.0", "0.682"),
+            DeadTimePoint("14.0", "0.589"),
+            DeadTimePoint("15.0", "0.505"),
+            DeadTimePoint("16.0", "0.410")
+          ),
+          notes = "Tabela finjector (ms)."
+        )
+      ),
+      importantNotes = "• Dead-time i wydatek z karty testowej finjector (płyn testowy ASNU, 25 °C), ciśnienie paliwa 2.5–6.0 bar, napięcie 8–16 V.\n" +
+        "• Wydatek statyczny: 2.5 bar = 400 cc, 3.0 bar = 450 cc, 3.5 bar = 490 cc, 4.0 bar = 520 cc, 4.5 bar = 550 cc, 5.0 bar = 580 cc, 5.5 bar = 610 cc, 6.0 bar = 640 cc.\n" +
+        "• Korekta różnicy ciśnień (współczynnik): 2.5 bar = 1.12, 3.0 bar = 1.00, 3.5 bar = 0.92, 4.0 bar = 0.86, 4.5 bar = 0.82, 5.0 bar = 0.77, 5.5 bar = 0.73, 6.0 bar = 0.70.\n" +
+        "• Rezystancja: nie podana na karcie.\n" + NOT_CONFIRMED_PINOUT +
+        sources("https://finjector.com/documents/652e7bd8ca86c/0280155968_Data.pdf")
+    ),
+    TuningComponent(
+      id = "verified_inj_bosch_ev14_870_0280158209",
+      name = "Wtryskiwacz Bosch EV14 870cc (0 280 158 209)",
+      partNumber = "0 280 158 209 (finjector EV14-870)",
+      category = ComponentCategory.INJECTORS,
+      shortDescription = "Wtryskiwacz Bosch EV14, 870 cc/min przy 3 bar, 12 Ω (test finjector).",
+      pinout = emptyList(),
+      characteristic = noCharacteristic(),
+      flowRateCc = 870.0,
+      flowPressureBar = 3.0,
+      injectorImpedance = "Wysoko-omowy (High-Z), 12 Ω",
+      deadTimeTables = listOf(
+        DeadTimeTable(
+          tableName = "2.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.114"),
+            DeadTimePoint("9.0", "1.611"),
+            DeadTimePoint("10.0", "1.355"),
+            DeadTimePoint("11.0", "1.139"),
+            DeadTimePoint("12.0", "1.009"),
+            DeadTimePoint("13.0", "0.874"),
+            DeadTimePoint("14.0", "0.779"),
+            DeadTimePoint("15.0", "0.693"),
+            DeadTimePoint("16.0", "0.646")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.290"),
+            DeadTimePoint("9.0", "1.830"),
+            DeadTimePoint("10.0", "1.476"),
+            DeadTimePoint("11.0", "1.290"),
+            DeadTimePoint("12.0", "1.102"),
+            DeadTimePoint("13.0", "0.987"),
+            DeadTimePoint("14.0", "0.839"),
+            DeadTimePoint("15.0", "0.800"),
+            DeadTimePoint("16.0", "0.692")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.443"),
+            DeadTimePoint("9.0", "1.900"),
+            DeadTimePoint("10.0", "1.565"),
+            DeadTimePoint("11.0", "1.389"),
+            DeadTimePoint("12.0", "1.135"),
+            DeadTimePoint("13.0", "0.948"),
+            DeadTimePoint("14.0", "0.910"),
+            DeadTimePoint("15.0", "0.831"),
+            DeadTimePoint("16.0", "0.742")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.565"),
+            DeadTimePoint("9.0", "2.044"),
+            DeadTimePoint("10.0", "1.649"),
+            DeadTimePoint("11.0", "1.421"),
+            DeadTimePoint("12.0", "1.226"),
+            DeadTimePoint("13.0", "1.051"),
+            DeadTimePoint("14.0", "0.956"),
+            DeadTimePoint("15.0", "0.869"),
+            DeadTimePoint("16.0", "0.797")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "3.093"),
+            DeadTimePoint("9.0", "2.226"),
+            DeadTimePoint("10.0", "1.805"),
+            DeadTimePoint("11.0", "1.522"),
+            DeadTimePoint("12.0", "1.316"),
+            DeadTimePoint("13.0", "1.183"),
+            DeadTimePoint("14.0", "1.035"),
+            DeadTimePoint("15.0", "0.889"),
+            DeadTimePoint("16.0", "0.847")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "3.554"),
+            DeadTimePoint("9.0", "2.434"),
+            DeadTimePoint("10.0", "1.964"),
+            DeadTimePoint("11.0", "1.643"),
+            DeadTimePoint("12.0", "1.368"),
+            DeadTimePoint("13.0", "1.219"),
+            DeadTimePoint("14.0", "1.049"),
+            DeadTimePoint("15.0", "0.937"),
+            DeadTimePoint("16.0", "0.900")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("9.0", "2.619"),
+            DeadTimePoint("10.0", "2.054"),
+            DeadTimePoint("11.0", "1.762"),
+            DeadTimePoint("12.0", "1.450"),
+            DeadTimePoint("13.0", "1.304"),
+            DeadTimePoint("14.0", "1.160"),
+            DeadTimePoint("15.0", "1.034"),
+            DeadTimePoint("16.0", "0.970")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "6.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("9.0", "2.910"),
+            DeadTimePoint("10.0", "2.214"),
+            DeadTimePoint("11.0", "1.818"),
+            DeadTimePoint("12.0", "1.557"),
+            DeadTimePoint("13.0", "1.389"),
+            DeadTimePoint("14.0", "1.225"),
+            DeadTimePoint("15.0", "1.085"),
+            DeadTimePoint("16.0", "1.015")
+          ),
+          notes = "Tabela finjector (ms)."
+        )
+      ),
+      importantNotes = "• Dead-time i wydatek z karty testowej finjector (płyn testowy ASNU, 25 °C), ciśnienie paliwa 2.5–6.0 bar, napięcie 8–16 V.\n" +
+        "• Wydatek statyczny: 2.5 bar = 750 cc, 3.0 bar = 870 cc, 3.5 bar = 920 cc, 4.0 bar = 970 cc, 4.5 bar = 1020 cc, 5.0 bar = 1100 cc, 5.5 bar = 1160 cc, 6.0 bar = 1200 cc.\n" +
+        "• Korekta różnicy ciśnień (współczynnik): 2.5 bar = 1.15, 3.0 bar = 1, 3.5 bar = 0.94, 4.0 bar = 0.89, 4.5 bar = 0.84, 5.0 bar = 0.78, 5.5 bar = 0.74, 6.0 bar = 0.72.\n• Puste pola w tabeli finjector (niskie napięcie przy wysokim ciśnieniu) pominięte.\n" +
+        "• 12 Ω wg opisu produktu finjector (EV14-870, Bosch 0280158209).\n" + NOT_CONFIRMED_PINOUT +
+        sources("https://finjector.com/documents/68c16a621c3bf/EV14-870_Data.pdf")
+    ),
+    TuningComponent(
+      id = "verified_inj_bosch_ev14_1200",
+      name = "Wtryskiwacz Bosch EV14 1200cc (finjector EV14-1200)",
+      partNumber = "EV14-1200 (oznaczenie finjector)",
+      category = ComponentCategory.INJECTORS,
+      shortDescription = "Wtryskiwacz Bosch EV14, 1180 cc/min przy 3 bar (test finjector).",
+      pinout = emptyList(),
+      characteristic = noCharacteristic(),
+      flowRateCc = 1180.0,
+      flowPressureBar = 3.0,
+      deadTimeTables = listOf(
+        DeadTimeTable(
+          tableName = "2.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.551"),
+            DeadTimePoint("9.0", "2.063"),
+            DeadTimePoint("10.0", "1.769"),
+            DeadTimePoint("11.0", "1.565"),
+            DeadTimePoint("12.0", "1.418"),
+            DeadTimePoint("13.0", "1.296"),
+            DeadTimePoint("14.0", "1.159"),
+            DeadTimePoint("15.0", "1.112"),
+            DeadTimePoint("16.0", "1.052")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.716"),
+            DeadTimePoint("9.0", "2.182"),
+            DeadTimePoint("10.0", "1.889"),
+            DeadTimePoint("11.0", "1.681"),
+            DeadTimePoint("12.0", "1.485"),
+            DeadTimePoint("13.0", "1.376"),
+            DeadTimePoint("14.0", "1.253"),
+            DeadTimePoint("15.0", "1.163"),
+            DeadTimePoint("16.0", "1.088")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "3.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "2.965"),
+            DeadTimePoint("9.0", "2.371"),
+            DeadTimePoint("10.0", "1.982"),
+            DeadTimePoint("11.0", "1.753"),
+            DeadTimePoint("12.0", "1.582"),
+            DeadTimePoint("13.0", "1.407"),
+            DeadTimePoint("14.0", "1.304"),
+            DeadTimePoint("15.0", "1.231"),
+            DeadTimePoint("16.0", "1.145")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "3.265"),
+            DeadTimePoint("9.0", "2.523"),
+            DeadTimePoint("10.0", "2.136"),
+            DeadTimePoint("11.0", "1.847"),
+            DeadTimePoint("12.0", "1.659"),
+            DeadTimePoint("13.0", "1.473"),
+            DeadTimePoint("14.0", "1.393"),
+            DeadTimePoint("15.0", "1.274"),
+            DeadTimePoint("16.0", "1.198")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "4.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("9.0", "2.694"),
+            DeadTimePoint("10.0", "2.247"),
+            DeadTimePoint("11.0", "1.932"),
+            DeadTimePoint("12.0", "1.713"),
+            DeadTimePoint("13.0", "1.565"),
+            DeadTimePoint("14.0", "1.400"),
+            DeadTimePoint("15.0", "1.299"),
+            DeadTimePoint("16.0", "1.257")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("9.0", "2.906"),
+            DeadTimePoint("10.0", "2.365"),
+            DeadTimePoint("11.0", "2.015"),
+            DeadTimePoint("12.0", "1.759"),
+            DeadTimePoint("13.0", "1.637"),
+            DeadTimePoint("14.0", "1.468"),
+            DeadTimePoint("15.0", "1.341"),
+            DeadTimePoint("16.0", "1.236")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "5.5 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("9.0", "3.147"),
+            DeadTimePoint("10.0", "2.421"),
+            DeadTimePoint("11.0", "2.093"),
+            DeadTimePoint("12.0", "1.828"),
+            DeadTimePoint("13.0", "1.641"),
+            DeadTimePoint("14.0", "1.483"),
+            DeadTimePoint("15.0", "1.359"),
+            DeadTimePoint("16.0", "1.246")
+          ),
+          notes = "Tabela finjector (ms)."
+        ),
+        DeadTimeTable(
+          tableName = "6.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("10.0", "2.687"),
+            DeadTimePoint("11.0", "2.208"),
+            DeadTimePoint("12.0", "1.928"),
+            DeadTimePoint("13.0", "1.728"),
+            DeadTimePoint("14.0", "1.574"),
+            DeadTimePoint("15.0", "1.419"),
+            DeadTimePoint("16.0", "1.353")
+          ),
+          notes = "Tabela finjector (ms)."
+        )
+      ),
+      importantNotes = "• Dead-time i wydatek z karty testowej finjector (płyn testowy ASNU, 25 °C), ciśnienie paliwa 2.5–6.0 bar, napięcie 8–16 V.\n" +
+        "• Wydatek statyczny: 2.5 bar = 1080 cc, 3.0 bar = 1180 cc, 3.5 bar = 1290 cc, 4.0 bar = 1400 cc, 4.5 bar = 1500 cc, 5.0 bar = 1580 cc, 5.5 bar = 1670 cc, 6.0 bar = 1760 cc.\n" +
+        "• Korekta różnicy ciśnień (współczynnik): 2.5 bar = 1.09, 3.0 bar = 1, 3.5 bar = 0.91, 4.0 bar = 0.84, 4.5 bar = 0.79, 5.0 bar = 0.75, 5.5 bar = 0.71, 6.0 bar = 0.67.\n• Puste pola w tabeli finjector (niskie napięcie przy wysokim ciśnieniu) pominięte.\n" +
+        "• Rezystancja: nie podana na karcie.\n" + NOT_CONFIRMED_PINOUT +
+        sources("https://finjector.com/documents/68c011ecd55a1/EV14-1200_Data.pdf")
+    ),
+    TuningComponent(
+      id = "verified_inj_siemens_deka_fi114961",
+      name = "Wtryskiwacz Siemens Deka IV FI114961 (61 lb/h, 668 cc)",
+      partNumber = "FI114961",
+      category = ComponentCategory.INJECTORS,
+      shortDescription = "Wtryskiwacz Siemens Deka IV Long, 668 cc/min (61 lb/h) przy 300 kPa, 12 Ω, wtyczka Minitimer.",
+      pinout = emptyList(),
+      characteristic = noCharacteristic(),
+      flowRateCc = 668.0,
+      flowPressureBar = 3.0,
+      injectorImpedance = "Wysoko-omowy (High-Z), 12.0 Ω",
+      importantNotes = "• Dane z karty „Product Update FI114961”: ciśnienie 300 kPa, przepływ statyczny 7.64 g/s n-heptanu (61 lb/h, 668 cc).\n" +
+        "• Offset (dead-time) 0.67 ms. Karta nie podaje, przy jakim napięciu, więc tabela dead-time jest pusta.\n" +
+        "• Minimalny liniowy czas wtrysku 1.5 ms. Czas otwarcia / zamknięcia 1.3 / 0.7 ms. Indukcyjność 11.6 mH.\n" +
+        "• Przepływ dynamiczny 15.7 mg/impuls (2.5 ms, okres 20 ms). Struga stożkowa 26°. Wtyczka Minitimer (EV1). Kolor obudowy czarny.\n" + NOT_CONFIRMED_PINOUT +
+        sources("https://finjector.com/documents/548af824b0ffc/FI114961.pdf")
     ),
 
     // ───────────────────────── PRZEPUSTNICE ─────────────────────────
