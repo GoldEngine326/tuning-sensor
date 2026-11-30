@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -244,9 +245,21 @@ fun PhotoTableImportButton(
   if (currentStep != null) {
     Dialog(
       onDismissRequest = { closeAll() },
-      properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
+      properties = DialogProperties(
+        usePlatformDefaultWidth = false,
+        dismissOnClickOutside = false,
+        // Okno na cały ekran; marginesy na paski systemowe dodaje safeDrawingPadding poniżej,
+        // żeby przyciski na dole nie chowały się pod paskiem nawigacji.
+        decorFitsSystemWindows = false
+      )
     ) {
-      Surface(modifier = Modifier.fillMaxSize(), color = CarbonBlack) {
+      Surface(
+        modifier = Modifier
+          .fillMaxSize()
+          .background(CarbonBlack)
+          .safeDrawingPadding(),
+        color = CarbonBlack
+      ) {
         when (currentStep) {
           PhotoImportStep.CROP -> {
             val src = sourceBitmap
