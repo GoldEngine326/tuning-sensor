@@ -12,6 +12,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -432,6 +434,12 @@ fun TuningAppContent(
   var showMySubmissionsDialog by remember { mutableStateOf(false) }
 
   var currentScreen by remember { mutableStateOf<AppScreen>(AppScreen.Home) }
+
+  // Home list state lives here (not inside HomeScreen) so it is kept while a detail/other
+  // screen is shown: going back restores the search, the selected category tab and the scroll position.
+  var homeSearchQuery by rememberSaveable { mutableStateOf("") }
+  var homeSelectedCategory by rememberSaveable { mutableStateOf(ComponentCategory.ALL) }
+  val homeListState = rememberLazyListState()
   var showNickDialog by remember { mutableStateOf(false) }
 
   val activity = context as? Activity
@@ -485,6 +493,11 @@ fun TuningAppContent(
         onOpenModeration = { currentScreen = AppScreen.Moderation },
         onOpenMySubmissions = { showMySubmissionsDialog = true },
         onOpenCrCalculator = { currentScreen = AppScreen.CrCalculator },
+        searchQuery = homeSearchQuery,
+        onSearchQueryChange = { homeSearchQuery = it },
+        selectedCategory = homeSelectedCategory,
+        onCategoryChange = { homeSelectedCategory = it },
+        listState = homeListState,
         modifier = Modifier.fillMaxSize()
       )
     }

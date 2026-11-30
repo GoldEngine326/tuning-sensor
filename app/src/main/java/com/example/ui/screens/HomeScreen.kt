@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -112,21 +114,32 @@ fun HomeScreen(
   onOpenModeration: () -> Unit = {},
   onOpenMySubmissions: () -> Unit = {},
   onOpenCrCalculator: () -> Unit = {},
+  // Search text, selected category tab and list scroll position are hoisted to the caller,
+  // so they survive opening a component's detail screen and coming back to the list.
+  searchQuery: String = "",
+  onSearchQueryChange: (String) -> Unit = {},
+  selectedCategory: ComponentCategory = ComponentCategory.ALL,
+  onCategoryChange: (ComponentCategory) -> Unit = {},
+  listState: LazyListState = rememberLazyListState(),
   modifier: Modifier = Modifier
 ) {
-  var searchQuery by remember { mutableStateOf("") }
-  var selectedCategory by remember { mutableStateOf(ComponentCategory.ALL) }
-
   // Filter components based on search query (name or part number) and category
   val filteredComponents = remember(components, searchQuery, selectedCategory) {
     val q = searchQuery.trim().lowercase()
+    val qCompact = compactForSearch(q)
     components.filter { comp ->
       val matchesCategory = selectedCategory == ComponentCategory.ALL || comp.category == selectedCategory
       val matchesQuery = q.isEmpty() ||
         comp.name.lowercase().contains(q) ||
         comp.partNumber.lowercase().contains(q) ||
         comp.shortDescription.lowercase().contains(q) ||
-        comp.authorNick.lowercase().contains(q)
+        comp.authorNick.lowercase().contains(q) ||
+        // Part numbers are often stored with spaces/dashes ("0 221 503 407", "06E-905-115"),
+        // so also compare with those separators removed on both sides ("0221" -> match).
+        (qCompact.isNotEmpty() && (
+          compactForSearch(comp.partNumber).contains(qCompact) ||
+          compactForSearch(comp.name).contains(qCompact)
+        ))
       matchesCategory && matchesQuery
     }
   }
@@ -342,7 +355,7 @@ fun HomeScreen(
       ) {
         OutlinedTextField(
           value = searchQuery,
-          onValueChange = { searchQuery = it },
+          onValueChange = onSearchQueryChange,
           modifier = Modifier
             .fillMaxWidth()
             .testTag("sensor_search_field"),
@@ -358,7 +371,7 @@ fun HomeScreen(
           },
           trailingIcon = {
             if (searchQuery.isNotEmpty()) {
-              IconButton(onClick = { searchQuery = "" }) {
+              IconButton(onClick = { onSearchQueryChange("") }) {
                 Icon(Icons.Default.Clear, contentDescription = "Wyczyść", tint = TextSecondary)
               }
             }
@@ -389,7 +402,7 @@ fun HomeScreen(
             val isSelected = selectedCategory == cat
             FilterChip(
               selected = isSelected,
-              onClick = { selectedCategory = cat },
+              onClick = { onCategoryChange(cat) },
               label = {
                 Text(
                   text = cat.displayName,
@@ -471,6 +484,7 @@ fun HomeScreen(
         }
       } else {
         LazyColumn(
+          state = listState,
           modifier = Modifier.fillMaxSize(),
           contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
           verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -494,6 +508,10 @@ fun HomeScreen(
   }
   }
 }
+
+/** Lowercase text with whitespace, dashes and dots removed, for separator-insensitive matching. */
+internal fun compactForSearch(text: String): String =
+  text.lowercase().filterNot { it.isWhitespace() || it == '-' || it == '.' }
 
 private val ComponentCardBorder = androidx.compose.foundation.BorderStroke(1.dp, BorderStroke)
 private val CardShape = RoundedCornerShape(14.dp)
