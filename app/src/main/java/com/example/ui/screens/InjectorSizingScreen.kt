@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -161,44 +162,56 @@ fun InjectorSizingScreen(
 
       Section("Wtrysk") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          NumField(workingBarIn, { workingBarIn = it }, "Ciśnienie robocze", "bar", Modifier.weight(1f).testTag("inj_working_bar"))
+          NumField(workingBarIn, { workingBarIn = it }, "Ciśnienie w listwie", "bar", Modifier.weight(1f).testTag("inj_working_bar"))
           NumField(dutyIn, { dutyIn = it }, "Maks. wypełnienie", "%", Modifier.weight(1f).testTag("inj_duty"))
         }
-        NumField(ratedBarIn, { ratedBarIn = it }, "Ciśnienie katalogowe wtryskiwacza", "bar", Modifier.fillMaxWidth().testTag("inj_rated_bar"))
-        Hint("Ciśnienie robocze to różnica ciśnienia paliwa i ciśnienia w kolektorze (przy regulatorze 1:1 stała). Katalogowe to ciśnienie, przy którym producent podaje wydatek (najczęściej 3 bar = 43,5 psi). Wypełnienie: bezpiecznie 80–85%.")
+        NumField(ratedBarIn, { ratedBarIn = it }, "Ciśnienie z karty wtryskiwacza", "bar", Modifier.fillMaxWidth().testTag("inj_rated_bar"))
+        Hint("Ciśnienie w listwie: to, co ustawia regulator paliwa (np. 3 lub 4 bar, względem kolektora przy regulatorze 1:1). Ciśnienie z karty: przy jakim producent zmierzył wydatek wtryskiwacza (najczęściej 3 bar = 43,5 psi). Wypełnienie: bezpiecznie 80–85%.")
       }
 
       if (power != null && cylinders != null && bsfc != null && density != null && duty != null && workingBar != null && ratedBar != null) {
         val r = InjectorCalculator.required(power, cylinders, bsfc, density, duty, workingBar, ratedBar)
-        Section("Wynik") {
-          BigResult("Wymagany wtryskiwacz", "${f0(r.ratedCcMin)} cc/min")
-          ResultRow("W lb/h", "${f1(r.ratedLbHr)} lb/h")
-          Hint("Wydatek przy ciśnieniu katalogowym ${f1(ratedBar)} bar, czyli tak jak w karcie wtryskiwacza. Wybierz wtryskiwacz o takim lub większym wydatku.")
-          if (kotlin.math.abs(workingBar - ratedBar) > 0.001) {
-            ResultRow("Przy ${f1(workingBar)} bar (roboczym)", "${f0(r.perInjectorCcMin)} cc/min")
-            ResultRow("", "${f1(r.perInjectorLbHr)} lb/h")
+        val differs = kotlin.math.abs(workingBar - ratedBar) > 0.001
+        Section("Wynik (na jeden wtryskiwacz)") {
+          ResultRow("1. Silnik potrzebuje przy ${f1(workingBar)} bar", "${f0(r.perInjectorCcMin)} cc/min")
+          ResultRow("", "${f1(r.perInjectorLbHr)} lb/h")
+          Hint("To faktyczny przepływ, jaki wtryskiwacz musi dać w aucie, przy Twoim ciśnieniu w listwie i ${f0(duty)}% wypełnienia.")
+          BigResult("2. Szukaj w karcie (${f1(ratedBar)} bar)", "${f0(r.ratedCcMin)} cc/min")
+          ResultRow("", "${f1(r.ratedLbHr)} lb/h")
+          Hint("Tę liczbę porównuj z wydatkiem podanym przez producenta przy ${f1(ratedBar)} bar. Wybierz wtryskiwacz o takim lub większym wydatku.")
+          if (differs) {
+            val example = InjectorCalculator.flowAtPressure(r.ratedCcMin, ratedBar, workingBar)
+            Explain(
+              if (workingBar > ratedBar)
+                "Dlaczego w karcie mniej? Ten sam wtryskiwacz przy wyższym ciśnieniu przepuszcza więcej paliwa (rośnie z pierwiastkiem ciśnienia). " +
+                  "Wtryskiwacz ${f0(r.ratedCcMin)} cc/min zmierzony przy ${f1(ratedBar)} bar da w Twoim aucie przy ${f1(workingBar)} bar ok. ${f0(example)} cc/min, czyli tyle, ile trzeba. To nie błąd."
+              else
+                "Dlaczego w karcie więcej? Przy niższym ciśnieniu ten sam wtryskiwacz przepuszcza mniej paliwa (rośnie z pierwiastkiem ciśnienia). " +
+                  "Wtryskiwacz ${f0(r.ratedCcMin)} cc/min zmierzony przy ${f1(ratedBar)} bar da w Twoim aucie przy ${f1(workingBar)} bar ok. ${f0(example)} cc/min, czyli tyle, ile trzeba."
+            )
           }
+          HorizontalDivider(color = BorderStroke)
           ResultRow("Paliwo dla całego silnika", "${f0(r.totalLitresPerHour)} l/h", highlight = true)
           ResultRow("", "${f0(r.totalLbHr)} lb/h")
-          Hint("Pompa paliwa musi dać ten wydatek przy ciśnieniu roboczym (z doładowaniem: ciśnienie + doładowanie), najlepiej z zapasem 20–30%.")
+          Hint("Pompa paliwa musi dać ten wydatek przy ciśnieniu w listwie (z doładowaniem: ciśnienie + doładowanie), najlepiej z zapasem 20–30%.")
           if (duty > 85) Warn("Wypełnienie powyżej 85% zostawia mało zapasu i grozi pracą wtryskiwacza na stałe otwartego.")
         }
       }
 
       Section("Sprawdź swoje wtryskiwacze") {
-        NumField(ownFlowIn, { ownFlowIn = it }, "Wydatek wtryskiwacza", "cc/min", Modifier.fillMaxWidth().testTag("inj_own_flow"))
+        NumField(ownFlowIn, { ownFlowIn = it }, "Wydatek z karty (przy ciśnieniu z karty)", "cc/min", Modifier.fillMaxWidth().testTag("inj_own_flow"))
         val own = ownFlowIn.num()?.takeIf { it > 0 }
         if (own != null && cylinders != null && bsfc != null && density != null && duty != null && workingBar != null && ratedBar != null) {
           val maxKm = InjectorCalculator.maxPowerKm(own, ratedBar, workingBar, cylinders, bsfc, density, duty)
           BigResult("Maksymalna moc", "${f0(maxKm)} KM")
-          ResultRow("Wydatek przy ${f1(workingBar)} bar", "${f0(InjectorCalculator.flowAtPressure(own, ratedBar, workingBar))} cc/min")
+          ResultRow("Realnie w aucie przy ${f1(workingBar)} bar", "${f0(InjectorCalculator.flowAtPressure(own, ratedBar, workingBar))} cc/min")
           if (power != null) {
             val reserve = (maxKm / power - 1) * 100
             if (reserve >= 0) ResultRow("Zapas względem mocy docelowej", "+${f0(reserve)}%", highlight = true)
             else Warn("Za małe na ${f0(power)} KM. Brakuje ok. ${f0(-reserve)}% wydatku.")
           }
         } else {
-          Hint("Wpisz wydatek przy ciśnieniu katalogowym, a policzę, na ile KM wystarczy przy ustawieniach powyżej.")
+          Hint("Wpisz wydatek z karty wtryskiwacza, a policzę, na ile KM wystarczy przy ustawieniach powyżej.")
         }
       }
 
@@ -319,6 +332,21 @@ private fun Hint(text: String) {
     Spacer(Modifier.width(6.dp))
     Text(text, fontSize = 11.5.sp, color = TextMuted)
   }
+}
+
+@Composable
+private fun Explain(text: String) {
+  Text(
+    text,
+    fontSize = 12.sp,
+    color = TextSecondary,
+    modifier = Modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(10.dp))
+      .background(DarkSurface)
+      .border(1.dp, TunerCyan.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+      .padding(10.dp)
+  )
 }
 
 @Composable
