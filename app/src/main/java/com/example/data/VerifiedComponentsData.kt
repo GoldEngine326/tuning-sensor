@@ -1393,11 +1393,36 @@ object VerifiedComponentsData {
       flowRateCc = 668.0,
       flowPressureBar = 3.0,
       injectorImpedance = "Wysoko-omowy (High-Z), 12.0 Ω",
+      deadTimeTables = listOf(
+        DeadTimeTable(
+          tableName = "3.0 bar",
+          pressureUnit = "bar",
+          points = listOf(
+            DeadTimePoint("8.0", "1.538"),
+            DeadTimePoint("9.0", "1.231"),
+            DeadTimePoint("10.0", "0.923"),
+            DeadTimePoint("11.0", "0.708"),
+            DeadTimePoint("12.0", "0.523"),
+            DeadTimePoint("13.0", "0.400"),
+            DeadTimePoint("14.0", "0.308"),
+            DeadTimePoint("15.0", "0.215"),
+            DeadTimePoint("16.0", "0.092"),
+            DeadTimePoint("17.0", "0.000")
+          ),
+          notes = "Tabela „3 BAR dead time/latency offset” wg Fiveo Motorsport (107961 / FI114961), ms."
+        )
+      ),
       importantNotes = "• Dane z karty „Product Update FI114961”: ciśnienie 300 kPa, przepływ statyczny 7.64 g/s n-heptanu (61 lb/h, 668 cc).\n" +
-        "• Offset (dead-time) 0.67 ms. Karta nie podaje, przy jakim napięciu, więc tabela dead-time jest pusta.\n" +
+        "• Offset (dead-time) 0.67 ms wg karty Siemens (bez podanego napięcia).\n" +
+        "• Tabela dead-time przy 3 bar wg Fiveo Motorsport. LS1Tech (dane Siemens Deka 60 lb, 12 Ω) podaje podobne wartości: 10 V 0.83, 11 V 0.64, 12 V 0.50, 13 V 0.38, 14 V 0.28, 15 V 0.17 (bez jednostki i ciśnienia).\n" +
+        "• Wydatek wg innych źródeł: 630 cc/min przy 3 bar i 900 cc/min przy 6 bar (LS1Tech), 646 cc/min przy 3 bar (Fiveo).\n" +
         "• Minimalny liniowy czas wtrysku 1.5 ms. Czas otwarcia / zamknięcia 1.3 / 0.7 ms. Indukcyjność 11.6 mH.\n" +
         "• Przepływ dynamiczny 15.7 mg/impuls (2.5 ms, okres 20 ms). Struga stożkowa 26°. Wtyczka Minitimer (EV1). Kolor obudowy czarny.\n" + NOT_CONFIRMED_PINOUT +
-        sources("https://finjector.com/documents/548af824b0ffc/FI114961.pdf")
+        sources(
+          "https://finjector.com/documents/548af824b0ffc/FI114961.pdf",
+          "https://www.fiveomotorsport.com/107961-siemens-60lbs",
+          "https://ls1tech.com/forums/attachments/pcm-diagnostics-tuning/391021d1360565220-finally-some-good-data-siemens-60lb-injector-deka-60lb-specifications.pdf"
+        )
     ),
 
     // ───────────────────────── PRZEPUSTNICE ─────────────────────────
