@@ -91,6 +91,7 @@ import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.Cable
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
@@ -119,6 +120,7 @@ fun HomeScreen(
   onOpenCrCalculator: () -> Unit = {},
   onOpenInjectorCalculator: () -> Unit = {},
   onOpenTurboCalculator: () -> Unit = {},
+  onOpenWireCalculator: () -> Unit = {},
   onOpenCarProjects: () -> Unit = {},
   // Search text, selected category tab and list scroll position are hoisted to the caller,
   // so they survive opening a component's detail screen and coming back to the list.
@@ -175,6 +177,10 @@ fun HomeScreen(
         onOpenTurboCalculator = {
           drawerScope.launch { drawerState.close() }
           onOpenTurboCalculator()
+        },
+        onOpenWireCalculator = {
+          drawerScope.launch { drawerState.close() }
+          onOpenWireCalculator()
         },
         onOpenCarProjects = {
           drawerScope.launch { drawerState.close() }
@@ -727,6 +733,7 @@ private fun AppDrawerContent(
   onOpenCrCalculator: () -> Unit,
   onOpenInjectorCalculator: () -> Unit,
   onOpenTurboCalculator: () -> Unit,
+  onOpenWireCalculator: () -> Unit,
   onOpenCarProjects: () -> Unit
 ) {
   val itemColors = NavigationDrawerItemDefaults.colors(
@@ -798,6 +805,16 @@ private fun AppDrawerContent(
       modifier = Modifier
         .padding(horizontal = 12.dp)
         .testTag("drawer_turbo_calculator")
+    )
+    NavigationDrawerItem(
+      label = { Text("Kalkulator doboru przewodów") },
+      icon = { Icon(Icons.Default.Cable, contentDescription = null) },
+      selected = false,
+      onClick = onOpenWireCalculator,
+      colors = itemColors,
+      modifier = Modifier
+        .padding(horizontal = 12.dp)
+        .testTag("drawer_wire_calculator")
     )
     NavigationDrawerItem(
       label = { Text("Projekt auta") },
