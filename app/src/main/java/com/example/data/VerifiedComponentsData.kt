@@ -78,11 +78,28 @@ object VerifiedComponentsData {
       category = ComponentCategory.COILS,
       shortDescription = "Fabryczna cewka z silników EA113 i EA888 (2.0 TFSI / TSI) Audi i Volkswagen. Nowsza wersja popularnej „cewki R8”, aktywna (z wbudowanym stopniem mocy).",
       pinout = emptyList(),
-      characteristic = noCharacteristic(),
+      characteristic = CharacteristicInfo(
+        type = CharType.DWELL_TIME,
+        title = "Dwell vs napięcie (Haltech, cewki Audi FSI)",
+        inputLabel = "Napięcie instalacji (V)",
+        outputLabel = "Czas ładowania (ms)",
+        points = listOf(
+          CalibrationPoint("6", "V", "6.0", "ms"),
+          CalibrationPoint("8", "V", "5.0", "ms"),
+          CalibrationPoint("10", "V", "4.0", "ms"),
+          CalibrationPoint("12", "V", "3.0", "ms"),
+          CalibrationPoint("14", "V", "2.5", "ms"),
+          CalibrationPoint("16", "V", "2.2", "ms")
+        ),
+        formulaOrNotes = "Sugerowana tabela Haltech z artykułu „VW/Audi FSI Ignition Coil”, opisanego dla 06E 905 115 E (wcześniejsza cewka z tej samej rodziny). Haltech: tryb Constant Charge, zbocze Falling."
+      ),
       importantNotes = "• Lista numerów zastępowanych wg sprzedawcy VAG Parts.\n" +
         NOT_CONFIRMED_PINOUT + "\n" +
-        "• Dwell: brak tabeli producenta. Dla czerwonej cewki Audi R8 (Denso 673-9302) Adam Walmsley z Link ECU podaje „około 1.6 ms przy 14 V”, a przy 2.5 ms cewka pobiera około 16 A. To inna cewka, więc wartość nie jest wpisana do tabeli." +
+        "• Dwell: tabela Haltech dla cewek Audi FSI (artykuł opisuje 06E 905 115 E, nie 07K 905 715 G): 6 V 6.0 ms, 8 V 5.0, 10 V 4.0, 12 V 3.0, 14 V 2.5, 16 V 2.2. To wartości sugerowane przez dostawcę ECU, nie karta producenta cewki.\n" +
+        "• Haltech podaje pinout 06E 905 115 E: 1 +12 V, 2 masa do głowicy, 3 sygnał z ECU, 4 masa do głowicy. Nie potwierdziłem, że 07K ma ten sam układ.\n" +
+        "• Dla czerwonej cewki Audi R8 (Denso 673-9302) Adam Walmsley z Link ECU podaje „około 1.6 ms przy 14 V”, a przy 2.5 ms cewka pobiera około 16 A." +
         sources(
+          "https://support.haltech.com/portal/en/kb/articles/vw-audi-fsi-ignition-coil",
           "https://www.vagparts.com.au/products/ignition-coil-pack-07k905715f",
           "https://www.hpacademy.com/forum/general-tuning-discussion/show/audi-r8-ignition-coil-dwell-settings",
           "https://audizine.com/forum/showthread.php/745291-New-FSI-coil-pack-revision-07K905715G"
