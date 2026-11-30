@@ -1466,13 +1466,14 @@ object VerifiedComponentsData {
         "• Średnica 74 mm wg Bosch Motorsport Shop (Australia), speeding.fi i t7design.\n" +
         "• Wtyczka: D 261 205 358-01 (6-pin AMP). Masa ok. 1.0 kg. Ten sam korpus bywa sprzedawany jako 0 280 750 779.\n" +
         "• Pinout wg speeding.fi: 1 Silnik −, 2 Pot −, 3 Pot +, 4 Silnik +, 5 Pot 2, 6 Pot 1 (tak samo jak w tabeli Boscha dla innych średnic).\n" +
-        "• UWAGA: t7design podaje inny opis pinów 2, 3, 5 i 6. Przed podłączeniem sprawdź miernikiem, który pin jest masą, a który 5 V.\n" +
+        "• MaxxECU podaje dla 0 280 750 474 ten sam pinout co speeding.fi. t7design opisuje piny 2, 3, 5 i 6 inaczej, ale dwa źródła są zgodne.\n" +
         "• Średnica zewnętrzna kołnierza: brak pewnej wartości w źródłach." +
         sources(
           "https://www.efihardware.com/products/3066/bosch-74mm-dbw-electronic-throttle-body",
           "https://speeding.fi/p/engine-management/engine-control/sensors/e-throttle/bosch-e-throttle-74mm-motorsport.html",
           "https://www.bosch-motorsport-shop.com.au/electronic-throttle-body-74mm-bore",
-          "https://newbuild-2025.t7design.co.uk/0280-750-474.html"
+          "https://newbuild-2025.t7design.co.uk/0280-750-474.html",
+          "https://www.maxxecu.com/webhelp/wirings-e-throttle_bodies.html"
         )
     ),
     TuningComponent(
@@ -1486,10 +1487,13 @@ object VerifiedComponentsData {
       importantNotes = "• Wtyczka owalna, 6 pinów płaskich (wg UroTuning). Opisu pinów nie znalazłem, więc pinout jest pusty.\n" +
         "• Średnica: UroTuning podaje „maksymalna średnica wlotu 59.80 mm”, a Spareto (VEMO) podaje „średnica 57 mm” bez opisu. Wartości się różnią, więc pole średnicy jest puste.\n" +
         "• Zamienne numery wg sprzedawców: 06F 133 062 A, AB, AG, J, Q, T i inne. Pasuje m.in. do VW Golf i Passat.\n" +
+        "• alleuro i USP Motorsports (Pierburg 7.03703.71.0) podają „średnica 57 mm”, ale nie piszą, czy to przelot, czy kołnierz. Dlatego pole średnicy nadal jest puste.\n" +
+        "• MaxxECU nie ma pinoutu dla 06F 133 062. Nie zakładaj, że jest taki sam jak w 0 280 750 009.\n" +
         "• Rozstaw otworów: brak w źródłach. Zmierz przed wpisaniem." +
         sources(
           "https://urotuning.com/products/throttle-body-1-8t-2-0t-06f133062t",
-          "https://spareto.com/products/vemo-throttle-body/v10-81-0036"
+          "https://spareto.com/products/vemo-throttle-body/v10-81-0036",
+          "https://alleuro.com/Parts/Pierburg/06F133062T"
         )
     ),
     TuningComponent(
@@ -1498,14 +1502,28 @@ object VerifiedComponentsData {
       partNumber = "0 280 750 009 / VAG 06B 133 062 M (wcześniej 06B 133 062 B)",
       category = ComponentCategory.THROTTLE,
       shortDescription = "Przepustnica elektroniczna Bosch, zamiennik VAG 06B 133 062 M.",
-      pinout = emptyList(),
+      innerDiameterMm = 57.0,
+      pinout = listOf(
+        pin("1", "TPS 1", "Sygnał potencjometru 1.", PinType.TPS),
+        pin("2", "Masa czujnika", "Sensor GND.", PinType.SENSOR_GND),
+        pin("3", "Silnik −", "Motor −. Do mostka H w ECU.", PinType.MOTOR),
+        pin("4", "TPS 2", "Sygnał potencjometru 2.", PinType.TPS),
+        pin("5", "Silnik +", "Motor +. Do mostka H w ECU.", PinType.MOTOR),
+        pin("6", "+5 V", "Zasilanie czujnika +5 V.", PinType.VREF)
+      ),
       characteristic = noCharacteristic(),
       importantNotes = "• W mojej wstępnej liście opisana jako „Opel / Saab”. Sprzedawca podaje, że to zamiennik VAG 06B 133 062 M (wcześniej 06B 133 062 B).\n" +
         "• Pasuje do Audi A4 (2000–2006), A4 Quattro (2000–2005) i VW Passat (2000–2005) wg Autobarn. Obudowa aluminiowa.\n" +
-        "• Wymiary i pinout: brak w źródłach, więc pola są puste." +
+        "• Pinout wg MaxxECU (wpis „Audi S3/A4 throttle body (Bosch 0280 750 009)”). Ten sam układ MaxxECU podaje dla Audi RS6 077 133 062.\n" +
+        "• Średnica 57 mm wg sklepu Loreada (opis sprzedawcy, nie karta Boscha).\n" +
+        "• Zamienne numery wg alleuro: 0 280 750 524, 06B 133 062 B.\n" +
+        "• Rozstaw otworów i średnica kołnierza: brak w źródłach. Zmierz przed wpisaniem." +
         sources(
           "https://www.28carparts.com/en/bosch-0280750009-throttle-body.html",
-          "https://www.autobarn.net/products/bosch-bosch-throttle-body-assembly-pa-bs0280750009"
+          "https://www.autobarn.net/products/bosch-bosch-throttle-body-assembly-pa-bs0280750009",
+          "https://www.maxxecu.com/webhelp/wirings-e-throttle_bodies.html",
+          "https://loreadaauto.com/product/06b133062m-0280750009-throttle-body-for-audi-vw-seat/",
+          "https://alleuro.com/Parts/Bosch/06B133062M"
         )
     ),
 
