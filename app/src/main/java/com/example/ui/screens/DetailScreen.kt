@@ -713,10 +713,16 @@ fun DetailScreen(
           (component.category == ComponentCategory.OIL_PRESSURE && component.resistanceCharacteristic != null) ||
           (component.category == ComponentCategory.MODULES && component.resistanceCharacteristic != null) ||
           (component.category == ComponentCategory.OTHER && component.resistanceCharacteristic != null)
-      if (canHaveResistance && component.resistanceCharacteristic != null) {
+      // Czujniki temperatury zapisują charakterystykę NTC w polu `characteristic`
+      // (tak zapisuje ją edytor i dane domyślne), więc używamy go jako zapasowego źródła.
+      val resistanceCharToShow = component.resistanceCharacteristic
+        ?: component.characteristic.takeIf {
+          component.category == ComponentCategory.TEMP_SENSOR && it.points.isNotEmpty()
+        }
+      if (canHaveResistance && resistanceCharToShow != null) {
         Spacer(Modifier.height(20.dp))
         CharacteristicsView(
-          characteristic = component.resistanceCharacteristic,
+          characteristic = resistanceCharToShow,
           modifier = Modifier.testTag("detail_resistance_characteristics_view")
         )
       }
