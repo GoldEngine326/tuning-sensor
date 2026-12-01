@@ -31,6 +31,15 @@ import com.example.util.ImageUtils
 import java.util.UUID
 
 /** Pola dokumentu czujnika zapisywane tylko wtedy, gdy mają wartość. */
+private const val PREF_SEEDED_DEFAULT_IDS = "seeded_default_component_ids"
+
+/** Domyślne części z pierwszej wersji bazy – są już w Firestore, nie dosiewamy ich ponownie. */
+private val LEGACY_DEFAULT_IDS = setOf(
+  "vw_red_coils_r8", "vw_mapsensor_3bar", "ecu_uaefi_standalone", "bosch_iat_0280130085",
+  "bosch_clt_0280130026", "bosch_lsu_49_lambda", "bosch_ev14_630cc", "bosch_fuel_press_10bar",
+  "bosch_throttle_68mm_dbw"
+)
+
 private val OPTIONAL_SENSOR_FIELDS = listOf(
   "resistanceCharacteristic", "deadTimeTables", "flowRateCc", "flowPressureBar",
   "innerDiameterMm", "outerDiameterMm", "boltSpacingWidthMm", "boltSpacingHeightMm",
@@ -113,6 +122,7 @@ class TuningRepository(
             // First time seeding default tuning components
             seedInitialComponentsIfEmpty()
           } else {
+            seedNewDefaultComponentsForAdmin(snapshot.documents.map { it.id }.toSet())
             val list = snapshot.documents.mapNotNull { doc ->
               try {
                 val data = doc.data ?: return@mapNotNull null
@@ -148,6 +158,49 @@ class TuningRepository(
         .addOnFailureListener { e ->
           handleFirestoreError(e, OperationType.CREATE, "sensors/${comp.id}")
         }
+    }
+  }
+
+  private var newDefaultsSeedAttempted = false
+
+  /**
+   * Dodaje do istniejącej bazy nowe domyślne części (np. wtryskiwacze dopisane w nowej wersji aplikacji).
+   * Działa tylko u administratora (tylko on może zapisywać do /sensors) i tylko raz na pozycję:
+   * id raz dodane zapamiętujemy, więc część usunięta później przez admina nie wraca.
+   * Istniejących dokumentów nigdy nie nadpisuje.
+   */
+  private fun seedNewDefaultComponentsForAdmin(existingIds: Set<String>) {
+    if (newDefaultsSeedAttempted || !isAdmin()) return
+    newDefaultsSeedAttempted = true
+    val uid = auth.currentUser?.uid ?: return
+
+    val handled = (prefs.getStringSet(PREF_SEEDED_DEFAULT_IDS, null) ?: LEGACY_DEFAULT_IDS).toMutableSet()
+    handled.addAll(existingIds)
+
+    val toAdd = DefaultTuningData.getInitialComponents().filter { it.id !in handled }
+    for (comp in toAdd) {
+      val payload = createFirestorePayload(
+        component = comp.copy(authorId = uid),
+        authorId = uid,
+        isCreate = true
+      )
+      db.collection("sensors").document(comp.id).set(payload)
+        .addOnSuccessListener {
+          synchronized(prefs) {
+            val saved = (prefs.getStringSet(PREF_SEEDED_DEFAULT_IDS, null) ?: LEGACY_DEFAULT_IDS).toMutableSet()
+            saved.add(comp.id)
+            prefs.edit().putStringSet(PREF_SEEDED_DEFAULT_IDS, saved).apply()
+          }
+        }
+        .addOnFailureListener { e ->
+          handleFirestoreError(e, OperationType.CREATE, "sensors/${comp.id}")
+        }
+    }
+    // Zapamiętaj też pozycje, które już są w bazie
+    synchronized(prefs) {
+      val saved = (prefs.getStringSet(PREF_SEEDED_DEFAULT_IDS, null) ?: LEGACY_DEFAULT_IDS).toMutableSet()
+      saved.addAll(handled)
+      prefs.edit().putStringSet(PREF_SEEDED_DEFAULT_IDS, saved).apply()
     }
   }
 

@@ -529,6 +529,6 @@ object DefaultTuningData {
         importantNotes = "• Średnica gardzieli (wewnętrzna): 68.0 mm.\n• Średnica zewnętrzna (dolot): 76.0 mm (standard 3 cale pod łącznik silikonowy).\n• Rozstaw śrub montażowych: 60 × 60 mm (kwadrat), przekątna 84.8 mm.\n• Sterowanie: Wymaga wyjścia DBW z mostkiem H (np. EMU Black piny G20/G21).\n• Bezpieczeństwo: Zawsze podłączaj oba kanały TPS (TPS1 i TPS2) dla redundancji.",
         authorNick = "VAG_Tuner"
       )
-    )
+    ) + DefaultInjectorsData.getComponents()
   }
 }
