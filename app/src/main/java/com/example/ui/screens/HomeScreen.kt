@@ -394,10 +394,18 @@ fun HomeScreen(
             Icon(Icons.Default.Search, contentDescription = "Szukaj", tint = TunerCyan)
           },
           trailingIcon = {
-            if (searchQuery.isNotEmpty()) {
-              IconButton(onClick = { onSearchQueryChange("") }) {
-                Icon(Icons.Default.Clear, contentDescription = "Wyczyść", tint = TextSecondary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              if (searchQuery.isNotEmpty()) {
+                IconButton(onClick = { onSearchQueryChange("") }) {
+                  Icon(Icons.Default.Clear, contentDescription = "Wyczyść", tint = TextSecondary)
+                }
               }
+              // Skaner numeru czujnika: zdjęcie -> odczyt numeru -> wpisanie do wyszukiwarki
+              com.example.ui.components.PartNumberScanButton(
+                components = components,
+                onNumber = onSearchQueryChange,
+                modifier = Modifier.padding(end = 4.dp)
+              )
             }
           },
           singleLine = true,
