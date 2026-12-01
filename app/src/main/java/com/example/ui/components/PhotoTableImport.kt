@@ -476,6 +476,23 @@ internal fun CropStep(
         Icon(Icons.Default.Rotate90DegreesCw, contentDescription = "Obróć", tint = TextPrimary)
       }
     }
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(12.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+      OutlinedButton(onClick = { crop = Rect(0f, 0f, 1f, 1f) }, modifier = Modifier.weight(1f)) {
+        Text("Całe zdjęcie", color = TextSecondary)
+      }
+      Button(
+        onClick = { onConfirm(crop) },
+        modifier = Modifier.weight(1f),
+        colors = ButtonDefaults.buttonColors(containerColor = TunerCyan, contentColor = CarbonBlack)
+      ) {
+        Text("Dalej", fontWeight = FontWeight.Bold)
+      }
+    }
     Text(
       "Przeciągnij narożniki, żeby zostawić tylko potrzebny fragment. Krzywe zdjęcie obróć przyciskiem u góry.",
       color = TextSecondary,
@@ -558,23 +575,6 @@ internal fun CropStep(
         }
       }
     }
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(12.dp),
-      horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-      OutlinedButton(onClick = { crop = Rect(0f, 0f, 1f, 1f) }, modifier = Modifier.weight(1f)) {
-        Text("Całe zdjęcie", color = TextSecondary)
-      }
-      Button(
-        onClick = { onConfirm(crop) },
-        modifier = Modifier.weight(1f),
-        colors = ButtonDefaults.buttonColors(containerColor = TunerCyan, contentColor = CarbonBlack)
-      ) {
-        Text("Dalej", fontWeight = FontWeight.Bold)
-      }
-    }
   }
 }
 
@@ -628,6 +628,33 @@ private fun ChartStep(
         IconButton(onClick = { refs.clear(); curve.clear() }) {
           Icon(Icons.Default.RestartAlt, contentDescription = "Zacznij od nowa", tint = TextPrimary)
         }
+      }
+    }
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(12.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+      OutlinedButton(
+        onClick = {
+          if (curve.isNotEmpty()) curve.removeAt(curve.lastIndex) else if (refs.isNotEmpty()) refs.removeAt(refs.lastIndex)
+        },
+        enabled = curve.isNotEmpty() || refs.isNotEmpty(),
+        modifier = Modifier.weight(1f)
+      ) {
+        Text("Cofnij", color = TextSecondary)
+      }
+      Button(
+        onClick = {
+          val cal = calibration ?: return@Button
+          onDone(curve.map { cal.valueAt(it.x, it.y) })
+        },
+        enabled = calibration != null && calibrationProblem == null && curve.size >= 2,
+        modifier = Modifier.weight(1f),
+        colors = ButtonDefaults.buttonColors(containerColor = TunerCyan, contentColor = CarbonBlack)
+      ) {
+        Text("Gotowe", fontWeight = FontWeight.Bold)
       }
     }
     Text(
@@ -692,33 +719,6 @@ private fun ChartStep(
           drawCircle(TunerCyan, radius = 5.dp.toPx(), center = screen(p))
           drawCircle(CarbonBlack, radius = 2.dp.toPx(), center = screen(p))
         }
-      }
-    }
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(12.dp),
-      horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-      OutlinedButton(
-        onClick = {
-          if (curve.isNotEmpty()) curve.removeAt(curve.lastIndex) else if (refs.isNotEmpty()) refs.removeAt(refs.lastIndex)
-        },
-        enabled = curve.isNotEmpty() || refs.isNotEmpty(),
-        modifier = Modifier.weight(1f)
-      ) {
-        Text("Cofnij", color = TextSecondary)
-      }
-      Button(
-        onClick = {
-          val cal = calibration ?: return@Button
-          onDone(curve.map { cal.valueAt(it.x, it.y) })
-        },
-        enabled = calibration != null && calibrationProblem == null && curve.size >= 2,
-        modifier = Modifier.weight(1f),
-        colors = ButtonDefaults.buttonColors(containerColor = TunerCyan, contentColor = CarbonBlack)
-      ) {
-        Text("Gotowe", fontWeight = FontWeight.Bold)
       }
     }
   }
@@ -834,6 +834,32 @@ private fun PreviewStep(
       .imePadding()
   ) {
     StepTopBar(title = "Sprawdź odczytane wartości", onBack = onBack)
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .background(DarkSurface)
+        .padding(12.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+      OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
+        Text("Anuluj", color = TextSecondary)
+      }
+      Button(
+        onClick = {
+          onInsert(
+            validRows.map { PhotoTableRow(it.x.trim().replace(',', '.'), it.y.trim().replace(',', '.')) },
+            if (initialInputUnit != null) inUnit.trim() else null,
+            if (initialOutputUnit != null) outUnit.trim() else null,
+            replace
+          )
+        },
+        enabled = validRows.isNotEmpty(),
+        modifier = Modifier.weight(1f),
+        colors = ButtonDefaults.buttonColors(containerColor = StatusGreen, contentColor = CarbonBlack)
+      ) {
+        Text("Wstaw (${validRows.size})", fontWeight = FontWeight.Bold)
+      }
+    }
     LazyColumn(
       modifier = Modifier
         .weight(1f)
@@ -945,32 +971,6 @@ private fun PreviewStep(
             fontSize = 12.sp
           )
         }
-      }
-    }
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .background(DarkSurface)
-        .padding(12.dp),
-      horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-      OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
-        Text("Anuluj", color = TextSecondary)
-      }
-      Button(
-        onClick = {
-          onInsert(
-            validRows.map { PhotoTableRow(it.x.trim().replace(',', '.'), it.y.trim().replace(',', '.')) },
-            if (initialInputUnit != null) inUnit.trim() else null,
-            if (initialOutputUnit != null) outUnit.trim() else null,
-            replace
-          )
-        },
-        enabled = validRows.isNotEmpty(),
-        modifier = Modifier.weight(1f),
-        colors = ButtonDefaults.buttonColors(containerColor = StatusGreen, contentColor = CarbonBlack)
-      ) {
-        Text("Wstaw (${validRows.size})", fontWeight = FontWeight.Bold)
       }
     }
   }

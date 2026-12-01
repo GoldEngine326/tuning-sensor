@@ -273,6 +273,27 @@ private fun PinoutPreview(
       .imePadding()
   ) {
     StepTopBar(title = "Sprawdź piny: $connectorName", onBack = onBack)
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .background(DarkSurface)
+        .padding(12.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+      OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
+        Text("Anuluj", color = TextSecondary)
+      }
+      Button(
+        onClick = {
+          onInsert(valid.map { PhotoPinRow(it.number.trim(), it.name.trim(), it.color.trim(), it.type) }, replace)
+        },
+        enabled = valid.isNotEmpty(),
+        modifier = Modifier.weight(1f),
+        colors = ButtonDefaults.buttonColors(containerColor = StatusGreen, contentColor = CarbonBlack)
+      ) {
+        Text("Wstaw (${valid.size})", fontWeight = FontWeight.Bold)
+      }
+    }
     LazyColumn(
       modifier = Modifier
         .weight(1f)
@@ -350,27 +371,6 @@ private fun PinoutPreview(
             fontSize = 12.sp
           )
         }
-      }
-    }
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .background(DarkSurface)
-        .padding(12.dp),
-      horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-      OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
-        Text("Anuluj", color = TextSecondary)
-      }
-      Button(
-        onClick = {
-          onInsert(valid.map { PhotoPinRow(it.number.trim(), it.name.trim(), it.color.trim(), it.type) }, replace)
-        },
-        enabled = valid.isNotEmpty(),
-        modifier = Modifier.weight(1f),
-        colors = ButtonDefaults.buttonColors(containerColor = StatusGreen, contentColor = CarbonBlack)
-      ) {
-        Text("Wstaw (${valid.size})", fontWeight = FontWeight.Bold)
       }
     }
   }
