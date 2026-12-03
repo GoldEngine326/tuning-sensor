@@ -121,6 +121,7 @@ fun HomeScreen(
   onOpenInjectorCalculator: () -> Unit = {},
   onOpenTurboCalculator: () -> Unit = {},
   onOpenWireCalculator: () -> Unit = {},
+  onOpenWiringSchematics: () -> Unit = {},
   onOpenCarProjects: () -> Unit = {},
   // Search text, selected category tab and list scroll position are hoisted to the caller,
   // so they survive opening a component's detail screen and coming back to the list.
@@ -181,6 +182,10 @@ fun HomeScreen(
         onOpenWireCalculator = {
           drawerScope.launch { drawerState.close() }
           onOpenWireCalculator()
+        },
+        onOpenWiringSchematics = {
+          drawerScope.launch { drawerState.close() }
+          onOpenWiringSchematics()
         },
         onOpenCarProjects = {
           drawerScope.launch { drawerState.close() }
@@ -742,6 +747,7 @@ private fun AppDrawerContent(
   onOpenInjectorCalculator: () -> Unit,
   onOpenTurboCalculator: () -> Unit,
   onOpenWireCalculator: () -> Unit,
+  onOpenWiringSchematics: () -> Unit,
   onOpenCarProjects: () -> Unit
 ) {
   val itemColors = NavigationDrawerItemDefaults.colors(
@@ -823,6 +829,16 @@ private fun AppDrawerContent(
       modifier = Modifier
         .padding(horizontal = 12.dp)
         .testTag("drawer_wire_calculator")
+    )
+    NavigationDrawerItem(
+      label = { Text("Schematy elektryczne") },
+      icon = { Icon(Icons.Default.ElectricalServices, contentDescription = null) },
+      selected = false,
+      onClick = onOpenWiringSchematics,
+      colors = itemColors,
+      modifier = Modifier
+        .padding(horizontal = 12.dp)
+        .testTag("drawer_wiring_schematics")
     )
     NavigationDrawerItem(
       label = { Text("Projekt auta") },

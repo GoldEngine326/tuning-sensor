@@ -30,6 +30,7 @@ import com.example.ui.screens.AddComponentDialog
 import com.example.ui.screens.CarProjectScreen
 import com.example.ui.screens.CarProjectsScreen
 import com.example.ui.screens.CompressionCalculatorScreen
+import com.example.ui.screens.WiringSchematicsScreen
 import com.example.ui.screens.InjectorSizingScreen
 import com.example.ui.screens.TurboSizingScreen
 import com.example.ui.screens.WireSizingScreen
@@ -69,6 +70,7 @@ sealed class AppScreen {
   data object InjectorCalculator : AppScreen()
   data object TurboCalculator : AppScreen()
   data object WireCalculator : AppScreen()
+  data object WiringSchematics : AppScreen()
   data object CarProjects : AppScreen()
   data class CarProject(val projectId: String) : AppScreen()
 }
@@ -513,6 +515,7 @@ fun TuningAppContent(
         onOpenInjectorCalculator = { currentScreen = AppScreen.InjectorCalculator },
         onOpenTurboCalculator = { currentScreen = AppScreen.TurboCalculator },
         onOpenWireCalculator = { currentScreen = AppScreen.WireCalculator },
+        onOpenWiringSchematics = { currentScreen = AppScreen.WiringSchematics },
         onOpenCarProjects = { currentScreen = AppScreen.CarProjects },
         searchQuery = homeSearchQuery,
         onSearchQueryChange = { homeSearchQuery = it },
@@ -546,6 +549,13 @@ fun TuningAppContent(
 
     is AppScreen.WireCalculator -> {
       WireSizingScreen(
+        onBack = { currentScreen = AppScreen.Home },
+        modifier = Modifier.fillMaxSize()
+      )
+    }
+
+    is AppScreen.WiringSchematics -> {
+      WiringSchematicsScreen(
         onBack = { currentScreen = AppScreen.Home },
         modifier = Modifier.fillMaxSize()
       )
