@@ -132,7 +132,12 @@ private fun textSpec(cls: String): TextSpec {
 }
 
 /** Napisy zmierzone raz, w jednostkach viewBox (1 jednostka = 1 px przed skalowaniem). */
-class MeasuredText(val op: SchematicOp.TextOp, val layout: TextLayoutResult, val color: Color, val halo: Boolean)
+/**
+ * [haloLayout] to osobny pomiar tego samego napisu, rysowany obrysem w kolorze tła (jak paint-order w SVG).
+ * Musi być osobnym obiektem: styl obrysu zostaje w pędzlu układu tekstu i bez tego napis
+ * wypełniający rysował się też grubym obrysem (zlane, nieczytelne napisy).
+ */
+class MeasuredText(val op: SchematicOp.TextOp, val layout: TextLayoutResult, val color: Color, val haloLayout: TextLayoutResult?)
 
 @Composable
 fun rememberMeasuredTexts(schematic: Schematic): List<MeasuredText> {
@@ -147,7 +152,12 @@ fun rememberMeasuredTexts(schematic: Schematic): List<MeasuredText> {
         fontSize = (spec.size / (unitDensity.density * unitDensity.fontScale)).sp,
         fontWeight = if (spec.bold) FontWeight.Bold else FontWeight.Normal
       )
-      MeasuredText(t, measurer.measure(t.text, style, softWrap = false, density = unitDensity), spec.color, spec.halo)
+      MeasuredText(
+        t,
+        measurer.measure(t.text, style, softWrap = false, density = unitDensity),
+        spec.color,
+        if (spec.halo) measurer.measure(t.text, style, softWrap = false, density = unitDensity) else null
+      )
     }
   }
 }
@@ -172,10 +182,10 @@ fun DrawScope.drawSchematic(schematic: Schematic, texts: List<MeasuredText>, sca
           Anchor.END -> op.x - w
         }
         val topLeft = Offset(left, op.y - m.layout.firstBaseline)
-        if (m.halo) {
-          drawText(m.layout, color = SchematicPalette.bg, topLeft = topLeft, drawStyle = Stroke(width = 4f, join = StrokeJoin.Round))
+        m.haloLayout?.let { halo ->
+          drawText(halo, color = SchematicPalette.bg, topLeft = topLeft, drawStyle = Stroke(width = 4f, join = StrokeJoin.Round))
         }
-        drawText(m.layout, color = m.color, topLeft = topLeft)
+        drawText(m.layout, color = m.color, topLeft = topLeft, drawStyle = Fill)
         continue
       }
       val st = styleFor(op.cls)
